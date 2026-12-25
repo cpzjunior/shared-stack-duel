@@ -18,8 +18,9 @@ ele foi feito assim.
 - **Uma pilha só:** você vive na bagunça que o rival deixa, e ele na sua. A única arma é o lugar
   onde você põe a peça.
 - **Mais rápido a cada rodada:** uma rodada é uma peça para cada rival.
-- **Próximas peças no painel de quem vai recebê-las**, para planejar a sua vez e o problema do
-  rival com um olhar só.
+- **As suas próximas peças são só suas:** ninguém vê o que o outro rival vai receber, nem o
+  computador.
+- **Dois jogadores em um teclado:** direto do menu principal.
 - **Carreira com oito rivais:** cada um joga de um jeito e muda uma regra: entulho, tabuleiro
   estreito, sem guia de queda, peças escondidas, formas de cinco blocos, chão que sobe.
 - **Três estrelas por rival:** vencer, eliminar linhas, vencer cedo.
@@ -73,7 +74,8 @@ gera as fontes.
 | Soltar e encerrar a vez | Espaço | Enter | Botão esquerdo | X ou direcional para cima |
 
 Quando só uma pessoa usa o teclado, as duas metades funcionam. Como as vezes se alternam, duas
-pessoas também podem dividir um mouse ou um controle.
+pessoas também podem dividir um mouse ou um controle. Entre duas pessoas, que dividem a tela, as
+próximas peças só aparecem na vez do dono.
 
 | | Tecla |
 |---|---|

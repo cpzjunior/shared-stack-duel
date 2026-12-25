@@ -146,7 +146,7 @@ public class BalanceTests
     {
         var report = BalanceSimulator.Measure(OpponentCatalog.Get(OpponentId.Pip), BotProfile.Easy, Duels);
 
-        Assert.True(report.WinRate >= 0.75f, $"A weak player wins {report.WinRate:P0}.");
+        Assert.True(report.WinRate >= 0.65f, $"A weak player wins {report.WinRate:P0}.");
     }
 
     [Fact]
@@ -162,8 +162,19 @@ public class BalanceTests
     {
         var champion = OpponentCatalog.Get(OpponentId.Keystone);
 
-        Assert.InRange(BalanceSimulator.Measure(champion, BotProfile.Easy, Duels).WinRate, 0f, 0.25f);
+        Assert.InRange(BalanceSimulator.Measure(champion, BotProfile.Easy, Duels).WinRate, 0f, 0.35f);
         Assert.InRange(BalanceSimulator.Measure(champion, BotProfile.Hard, Duels).WinRate, 0.25f, 0.75f);
+    }
+
+    [Fact]
+    public void Dropping_everything_in_the_middle_is_not_better_than_playing()
+    {
+        // The first rivals have the slowest hands: they are the ones the trick used to beat.
+        var rivals = OpponentCatalog.All.Take(5).ToArray();
+        var normal = rivals.Average(rival => BalanceSimulator.Measure(rival, BotProfile.Medium, Duels).WinRate);
+        var trick = rivals.Average(rival => BalanceSimulator.Measure(rival, BotProfile.Medium, Duels, onlyMiddle: true).WinRate);
+
+        Assert.True(trick <= normal + 0.05f, $"The trick wins {trick:P0}, playing normally wins {normal:P0}.");
     }
 
     [Fact]

@@ -101,7 +101,7 @@ The computer follows the same path from step 2 on. It has no secret door.
 | Command | `DuelCommand` | Controllers say what they want; the rules decide |
 | Immutable values | `FallingPiece`, `DuelRules`, `BotProfile` | "Try it and keep the old one" needs no undo |
 | Data-driven design | `PieceCatalog`, `OpponentCatalog` | New variants are new data, not new code paths |
-| Read-only view | `IDuelView` | A controller can look at everything and change nothing |
+| Read-only view | `IDuelView` | A controller can look but change nothing, and hidden pieces are not even there |
 
 ## Quality rules enforced by the build
 

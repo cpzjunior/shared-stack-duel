@@ -52,16 +52,16 @@ while (_fallTime >= secondsPerRow) { /* uma linha para baixo */ }
 alguns quadros, e cada uma precisa da própria checagem de colisão.
 
 O tempo por linha encolhe a cada rodada: `início x fator^(rodada - 1)`, com um limite. Com as
-regras padrão (0,45 s, 0,87):
+regras padrão (0,45 s, 0,84):
 
 | Rodada | Segundos por linha | Velocidade na tela |
 |---|---|---|
 | 1 | 0,45 | x1,0 |
-| 5 | 0,26 | x1,7 |
-| 10 | 0,13 | x3,5 |
-| 15 | 0,06 | x7,0 |
+| 5 | 0,22 | x2,0 |
+| 10 | 0,09 | x4,8 |
+| 15 | 0,04 | x11,5 |
 
-A multiplicação parece uniforme: cada rodada é 13% mais curta que a anterior. Uma subtração seria
+A multiplicação parece uniforme: cada rodada é 16% mais curta que a anterior. Uma subtração seria
 invisível no começo e brutal no fim.
 
 ## Quatro linhas livres acima do topo
@@ -78,6 +78,22 @@ habilidade voltou a decidir. O teste
 
 Isso também resume o fim em uma frase: *o duelo acaba quando uma peça pousa com qualquer bloco acima
 do topo*. Não há uma regra separada para "a peça nova não cabe".
+
+## Uma torre não é uma arma
+
+As linhas livres não bastaram. Elas passavam mais rápido a cada rodada, então quem soltava tudo no
+meio, por onde as peças entram, erguia uma torre que rivais mais lentos não conseguiam contornar.
+Assim, um jogador médio vencia de 85% a 100% dos duelos contra os cinco primeiros rivais. Duas
+mudanças acabaram com o truque:
+
+- **No perigo, o ar é lento.** Com a pilha perto do topo (`DangerRows`), as peças atravessam as linhas
+  acima da borda a 0,6 s cada, em qualquer rodada (`DangerAirSecondsPerRow`). Isso ajuda os dois
+  rivais, e soltar a peça continua imediato.
+- **No perigo, os bots ficam atentos.** Reagem e se movem em metade do tempo (`BotProfile.DangerPace`),
+  como uma pessoa quando a pilha assusta.
+
+Por que só no perigo? O ar lento em toda vez também funcionava, mas deixava os duelos bem mais longos
+para quem espera a peça cair.
 
 ## Quem vence
 
@@ -136,14 +152,14 @@ pode culpar o saco.
 2. **Dar nota.** `StackEvaluator` avalia cada pilha com cinco medidas, todas ruins: altura total,
    buracos, irregularidade, coluna mais alta e altura das colunas do meio, por onde as peças
    entram.
-3. **Pensar no rival.** Para as oito melhores posições, vê a melhor nota que o rival alcançaria
-   com a próxima peça e a subtrai, multiplicada por `Malice`. Com 0, só constrói; com 0,7, deixa
-   um problema para você com gosto.
+3. **Pensar no rival.** Para as oito melhores posições, testa toda forma que o rival pode receber e
+   tira a média das melhores respostas. Subtrai essa média, multiplicada por `Malice`. Com 0, só
+   constrói; com 0,7, deixa um problema para você com gosto.
 4. **Agir.** Espera o tempo de reação e aperta um "botão" por vez.
 
-Ele nunca trapaceia: vê as mesmas próximas peças (nenhuma, se as regras esconderem), e a
-gravidade age enquanto ele se move. `CanReach` o faz percorrer o próprio trajeto antes, para
-evitar posições a que não daria tempo de chegar.
+Ele nunca trapaceia. As próximas peças ficam escondidas do outro rival, e o `IDuelView`, única coisa
+que um controlador recebe, nem as contém. A gravidade também age enquanto ele se move. `CanReach` o
+faz percorrer o próprio trajeto antes, para evitar posições a que não daria tempo de chegar.
 
 Um adversário que nunca erra não tem graça, então `BotProfile` tem dois tipos de erro humano:
 

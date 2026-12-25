@@ -52,16 +52,16 @@ It is a loop because at top speed a piece falls one row every 0.03 s, almost two
 frames, and each one needs its own collision check.
 
 The time per row shrinks every round: `start x factor^(round - 1)`, with a limit. With the
-default rules (0.45 s, 0.87):
+default rules (0.45 s, 0.84):
 
 | Round | Seconds per row | Speed on screen |
 |---|---|---|
 | 1 | 0.45 | x1.0 |
-| 5 | 0.26 | x1.7 |
-| 10 | 0.13 | x3.5 |
-| 15 | 0.06 | x7.0 |
+| 5 | 0.22 | x2.0 |
+| 10 | 0.09 | x4.8 |
+| 15 | 0.04 | x11.5 |
 
-A multiplication feels even: each round is 13% shorter than the one before. A subtraction would be
+A multiplication feels even: each round is 16% shorter than the one before. A subtraction would be
 invisible at first and brutal at the end.
 
 ## Four free rows above the top
@@ -78,6 +78,21 @@ this.
 
 It also makes the end a single sentence: *the duel ends when a piece lands with any block above the
 top*. There is no separate rule for "the new piece does not fit".
+
+## A tower is not a weapon
+
+The free rows were not enough. They passed faster every round, so a player who dropped everything in
+the middle, where pieces come in, built a tower that slower rivals could not steer around. A medium
+player won 85% to 100% of the duels against the first five rivals this way. Two changes ended it:
+
+- **In danger, the air is slow.** While the stack is close to the top (`DangerRows`), pieces fall
+  through the rows above the edge at 0.6 s each, in any round (`DangerAirSecondsPerRow`). It helps
+  both rivals, and dropping is still immediate.
+- **In danger, bots sit up.** They react and move in half the time (`BotProfile.DangerPace`), as a
+  person does when the stack gets scary.
+
+Why only in danger? Slow air on every turn worked too, but it made duels much longer for people who
+let the pieces fall.
 
 ## Who wins
 
@@ -133,14 +148,14 @@ means nobody can blame the bag.
    about 45 stacks per turn.
 2. **Grade.** `StackEvaluator` gives each stack a grade with five measures, all bad: total height, holes,
    roughness, highest column, and height of the middle columns, where pieces come in.
-3. **Think of the rival.** For its best eight placements, it checks the best grade the rival
-   could reach with the next piece, and subtracts it, multiplied by its `Malice`. With 0 it only
-   builds; with 0.7 it happily leaves you a problem.
+3. **Think of the rival.** For its best eight placements, it tries every shape the rival could get
+   and averages the best answers. It subtracts that average, multiplied by its `Malice`. With 0 it
+   only builds; with 0.7 it happily leaves you a problem.
 4. **Act.** It waits its reaction time, then presses one "button" at a time.
 
-It never cheats: it sees the same preview (none, if the rules hide it), and gravity pulls while
-it moves. `CanReach` makes it follow its own trip in advance, to avoid placements it has no time
-for.
+It never cheats. Upcoming pieces are hidden from the other rival, and `IDuelView`, the only thing a
+controller receives, does not even have them. Gravity pulls while it moves, too. `CanReach` makes it
+follow its own trip in advance, to avoid placements it has no time for.
 
 An opponent that never errs is no fun, so `BotProfile` has two kinds of human error:
 

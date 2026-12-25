@@ -1,5 +1,7 @@
 using System;
+using SharedStackDuel.Core;
 using SharedStackDuel.Core.Pieces;
+using SharedStackDuel.Input;
 using SharedStackDuel.Rendering;
 using SharedStackDuel.Settings;
 using SharedStackDuel.UI;
@@ -51,8 +53,28 @@ public sealed class QuickDuelScene : Scene
         Services.Backdrop.Draw(renderer);
         ScreenDrawing.DrawTitle(renderer, Text.Get("menu.quickDuel"), 40f);
         _menu.Draw(renderer);
-        ScreenDrawing.DrawFooter(renderer, Text.Get($"quick.{HelpKeys[_menu.SelectedIndex]}.help"), 610f);
+        var help = HelpKeys[_menu.SelectedIndex];
+        if (help == "start" && Services.Settings.QuickDuel.Rival == RivalKind.Human)
+        {
+            // Two people need to know who uses which keys before they start.
+            DrawControls(renderer, Side.One, 598f);
+            DrawControls(renderer, Side.Two, 626f);
+        }
+        else
+        {
+            ScreenDrawing.DrawFooter(renderer, Text.Get($"quick.{help}.help"), 610f);
+        }
+
         ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+    }
+
+    private void DrawControls(Renderer renderer, Side side, float y)
+    {
+        var settings = Services.Settings;
+        var keys = DuelControllerFactory.KeySetOf(side, settings, againstHuman: true);
+        var controls = Text.Get(ControlSchemes.HelpKey(DuelControllerFactory.SchemeOf(side, settings), keys));
+        var name = Text.Get(side == Side.One ? "player.one" : "player.two");
+        ScreenDrawing.DrawFooter(renderer, $"{name}: {controls}", y);
     }
 
     private string OnOffText(bool value) => Text.Get(value ? "options.on" : "options.off");

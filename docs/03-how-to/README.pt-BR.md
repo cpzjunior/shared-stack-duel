@@ -101,7 +101,9 @@ nada. Depois rode a simulação de equilíbrio: formas difíceis encurtam os due
 1. Adicione um valor a `OpponentId`. A ordem é a ordem da carreira.
 2. Adicione uma entrada em `OpponentCatalog`: regras, `BotProfile`, linhas e rodadas das estrelas.
 3. Adicione os seis textos: `opponent.{Id}.name`, `.title`, `.rule`, `.intro`, `.win`, `.lose`.
-4. Dê um rosto em `Rendering/PortraitArt.cs`: cores em `Look`, algo na cabeça em `DrawHeadwear`.
+4. Dê um rosto em `Rendering/PortraitArt.cs`: cores em `Look`, cabelo em
+   `DrawBehindHead` e chapéus em `DrawOnHead`. Use `dome` nos chapéus: um círculo inteiro cobriria o
+   rosto.
 5. Rode os testes e a simulação de equilíbrio.
 
 A tela da carreira tem espaço para oito rivais; para mais, diminua `RowHeight` em `CareerScene`.
@@ -126,7 +128,8 @@ Rode a partir de um teste ou de um pequeno projeto de console que referencie o j
 
 Os números atuais estão no
 [capítulo 4](../04-career-and-balance/README.pt-BR.md#equilíbrio-por-simulação). `BalanceTests`
-protege o primeiro e o último rival e confere que todo duelo termina.
+protege o primeiro e o último rival e confere que todo duelo termina e que soltar tudo no meio
+(`MiddlePlayer`) não compensa. Achou outro truque? Escreva um jogador para ele.
 
 ## Adicionar um efeito sonoro
 

@@ -16,12 +16,12 @@ Oito rivais, cada um uma entrada de dados, ajustados com números em vez de palp
 
 | # | Rival | O que muda | O que ensina |
 |---|---|---|---|
-| 1 | Pip, o aprendiz | Tabuleiro 8 x 9, peças de 2 e 3 blocos | A vez e a pilha compartilhada |
-| 2 | Marla, a pedreira | Tabuleiro 12 x 12, peças de 3 e 4 blocos | O duelo de verdade |
-| 3 | Dusty, o sucateiro | Três fileiras de entulho no começo | Cavar ou construir por cima |
+| 1 | Pip, o aprendiz | Tabuleiro 8 x 7, peças de 2 e 3 blocos | A vez e a pilha compartilhada |
+| 2 | Marla, a pedreira | Tabuleiro 12 x 10, peças de 3 e 4 blocos | O duelo de verdade |
+| 3 | Dusty, o sucateiro | Duas fileiras de entulho no começo | Cavar ou construir por cima |
 | 4 | Vera, a arquiteta | Nove colunas, sem guia de queda | Ler o tabuleiro |
-| 5 | Bruno, o trator | Começa rápido e acelera 16% por rodada | Decidir depressa |
-| 6 | Nyx, a guarda noturna | Quatro fileiras de entulho, peças escondidas | Jogar sem plano |
+| 5 | Bruno, o trator | Começa rápido e acelera 19% por rodada | Decidir depressa |
+| 6 | Nyx, a guarda noturna | Três fileiras de entulho, peças escondidas | Jogar sem plano |
 | 7 | Otto, o inventor | Três formas de cinco blocos | Conviver com pilhas feias |
 | 8 | Keystone, a campeã | O chão sobe a cada três rodadas | Tudo junto, contra alguém que joga contra você |
 
@@ -30,10 +30,10 @@ No código, um rival é uma entrada em `OpponentCatalog`:
 ```csharp
 new(
     OpponentId.Dusty,
-    new DuelRules { StartSecondsPerRow = 0.49f, SpeedUpPerRound = 0.9f, StartingRubbleRows = 3 },
+    new DuelRules { StartSecondsPerRow = 0.49f, SpeedUpPerRound = 0.88f, StartingRubbleRows = 2 },
     new BotProfile(1.3f, 0.38f, 8f, 0.14f, 0.1f, FinishStyle.Hurry),
     LinesForStar: 2,
-    RoundsForStar: 13),
+    RoundsForStar: 15),
 ```
 
 O chão que sobe nunca decide um duelo: ele fica parado quando a linha do topo está ocupada. Só
@@ -55,29 +55,30 @@ as estrelas se somam: `CareerProgress` lembra de cada uma.
 `BalanceSimulator` joga duelos entre um bot que representa o humano e o rival. São 300 duelos por
 célula, alternando quem começa. Parcela de duelos **vencidos pelo jogador**:
 
-| Rival | Jogador fraco | Jogador médio | Jogador forte | Rodadas* | Tempo* | Tempo, esperando** |
-|---|---|---|---|---|---|---|
-| Pip | 76% | 96% | 99% | 12 | 0:52 | 1:25 |
-| Marla | 65% | 88% | 99% | 12 | 0:53 | 1:26 |
-| Dusty | 52% | 88% | 97% | 12 | 0:50 | 1:15 |
-| Vera | 55% | 64% | 92% | 12 | 0:35 | 0:59 |
-| Bruno | 52% | 49% | 75% | 11 | 0:29 | 0:41 |
-| Nyx | 43% | 52% | 61% | 16 | 0:43 | 1:00 |
-| Otto | 33% | 35% | 84% | 13 | 0:31 | 0:54 |
-| Keystone | 15% | 23% | 60% | 11 | 0:25 | 0:44 |
+| Rival | Jogador fraco | Jogador médio | Jogador forte | Só no meio*** | Rodadas* | Tempo* | Tempo, esperando** |
+|---|---|---|---|---|---|---|---|
+| Pip | 75% | 83% | 89% | 77% | 11 | 0:47 | 1:25 |
+| Marla | 72% | 83% | 89% | 83% | 14 | 0:54 | 1:30 |
+| Dusty | 56% | 71% | 77% | 66% | 15 | 0:53 | 1:25 |
+| Vera | 39% | 63% | 69% | 57% | 14 | 0:34 | 1:01 |
+| Bruno | 36% | 60% | 70% | 63% | 15 | 0:38 | 0:57 |
+| Nyx | 38% | 59% | 80% | 51% | 19 | 0:44 | 1:12 |
+| Otto | 29% | 47% | 52% | 50% | 14 | 0:29 | 0:56 |
+| Keystone | 23% | 42% | 52% | 43% | 12 | 0:22 | 0:46 |
 
 \* Média com o jogador médio, que solta toda peça.
 \** Média com um jogador fraco que nunca solta a peça (`BotProfile.Patient`).
+\*** O jogador médio, soltando tudo no meio (`MiddlePlayer`).
 
 Como ler:
 
-- Um jogador fraco vence 76% dos duelos contra Pip e 15% contra Keystone.
-- Um jogador forte vence 60% contra a campeã: ela é difícil, não injusta.
-- **Quem começa não importa:** quem começou venceu entre 44% e 54% dos duelos, perto de cara ou
+- Um jogador fraco vence 75% dos duelos contra Pip e 23% contra Keystone.
+- Um jogador forte vence 52% contra a campeã: ela é difícil, não injusta.
+- **Quem começa não importa:** quem começou venceu entre 43% e 53% dos duelos, perto de cara ou
   coroa. Nas partidas longas o começo se alterna mesmo assim, para também *parecer* justo.
 - **Todo duelo terminou.** Os tempos de queda e de pouso encolhem até ninguém mais acompanhar.
-- Alguns vencedores passaram do topo eles mesmos, com vantagem maior que o bônus: 21% dos duelos
-  do jogador médio contra Pip, e de 0% a 8% contra os outros.
+- Alguns vencedores passaram do topo eles mesmos, com vantagem maior que o bônus: de 5% a
+  32% dos duelos do jogador médio, conforme o rival.
 
 Bots não são pessoas. A tabela mostra a *forma* da curva e encontra desastres; saber se um rival é
 divertido exige jogar.
@@ -94,11 +95,11 @@ não tinham tempo de se mover. Subir o ponto de partida para quatro linhas acima
 
 | Mudança em Marla | O jogador médio vence |
 |---|---|
-| Nenhuma | 88% |
-| Sem erros (`Sloppiness` e `SlipChance` em 0) | 88% |
-| O dobro de erros | 90% |
-| Metade do tempo de reação e de passo | 79% |
-| 50% a mais de tempo de reação e de passo | 94% |
+| Nenhuma | 83% |
+| Sem erros (`Sloppiness` e `SlipChance` em 0) | 81% |
+| O dobro de erros | 85% |
+| Metade do tempo de reação e de passo | 75% |
+| 50% a mais de tempo de reação e de passo | 95% |
 
 **Só velocidade transforma o fim em sorte.** A primeira versão do jogo demorava demais. Dobrar o
 ganho de velocidade por rodada era a resposta óbvia, e encurtou os duelos, mas as peças ficavam
@@ -120,6 +121,14 @@ cair. Um bot que espera (`BotProfile.Patient`) mostrou a verdade: o primeiro due
 quatro minutos, não dois e meio. A resposta foi um *começo* mais rápido, porque as primeiras rodadas
 são as mais longas, e tabuleiros ainda mais baixos. `BalanceTests` agora mede o primeiro duelo com o
 bot que espera.
+
+**Um truque que sempre vence é um defeito nas regras.** Um jogador descobriu que soltar toda peça no
+meio vencia os bots sempre. O simulador nunca tinha tentado isso, porque seus bots jogam *bem*, não
+com *esperteza*. `MiddlePlayer` copia o truque e confirmou o relato: o jogador médio ia de 55% para
+85% contra Vera e de 48% para 86% contra Bruno. A correção está no
+[capítulo 2](../02-the-duel/README.pt-BR.md#uma-torre-não-é-uma-arma). Agora o truque vale
+quase o mesmo que jogar, ou menos: no máximo 3 pontos a mais, dentro do ruído de 300 duelos.
+`BalanceTests` falha se ele voltar a compensar.
 
 ## Modo de debug
 

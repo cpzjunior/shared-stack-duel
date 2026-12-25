@@ -101,7 +101,7 @@ O computador segue o mesmo caminho a partir do passo 2. Ele não tem porta secre
 | Command | `DuelCommand` | O controlador diz o que quer; as regras decidem |
 | Valores imutáveis | `FallingPiece`, `DuelRules`, `BotProfile` | "Tente e fique com o antigo" dispensa desfazer |
 | Design orientado a dados | `PieceCatalog`, `OpponentCatalog` | Variantes novas são dados novos, não caminhos novos no código |
-| Visão somente leitura | `IDuelView` | O controlador olha tudo e não muda nada |
+| Visão somente leitura | `IDuelView` | O controlador olha, mas não muda nada, e as peças escondidas nem estão ali |
 
 ## Regras de qualidade garantidas pelo build
 

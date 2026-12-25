@@ -125,6 +125,11 @@ public sealed class Board
     /// <returns>How many rows were removed.</returns>
     public int ClearFullRows()
     {
+        if (!HasFullRow())
+        {
+            return 0;
+        }
+
         // Copies the rows to keep from bottom to top, skipping the full ones.
         var target = Height - 1;
         for (var y = Height - 1; y >= 0; y--)
@@ -180,6 +185,19 @@ public sealed class Board
         var copy = new Board(Width, Height);
         Array.Copy(_blocks, copy._blocks, _blocks.Length);
         return copy;
+    }
+
+    private bool HasFullRow()
+    {
+        for (var y = 0; y < Height; y++)
+        {
+            if (IsFull(y))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool IsFull(int y)

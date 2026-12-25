@@ -12,8 +12,8 @@ public enum Side
     Two,
 }
 
-/// <summary>What fills a square of the board.</summary>
-public enum BlockOwner
+/// <summary>What fills a square of the board. One byte each: the computer player copies thousands of boards per turn.</summary>
+public enum BlockOwner : byte
 {
     /// <summary>Nothing: the square is free.</summary>
     None,

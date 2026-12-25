@@ -42,13 +42,18 @@ public static class BalanceSimulator
     /// <param name="two">Player two.</param>
     /// <param name="seed">Seed of the pieces and of both bots.</param>
     /// <param name="starter">Who plays first.</param>
-    public static DuelResult? Play(DuelRules rules, BotProfile one, BotProfile two, int seed, Side starter)
+    /// <param name="onlyMiddle">True if player one uses the trick of <see cref="MiddlePlayer"/>.</param>
+    public static DuelResult? Play(DuelRules rules, BotProfile one, BotProfile two, int seed, Side starter, bool onlyMiddle = false)
     {
         var duel = new Duel(rules, new EventBus(), seed, starter);
-        var bots = new[] { new DuelBot(one, seed * 2 + 1), new DuelBot(two, seed * 2 + 2) };
+        var players = new IDuelController[]
+        {
+            onlyMiddle ? new MiddlePlayer(one, seed * 2 + 1) : new DuelBot(one, seed * 2 + 1),
+            new DuelBot(two, seed * 2 + 2),
+        };
         while (duel.Result is null && duel.ElapsedSeconds < LimitSeconds)
         {
-            duel.Update(StepSeconds, bots[(int)duel.Turn].GetCommand(duel, StepSeconds));
+            duel.Update(StepSeconds, players[(int)duel.Turn].GetCommand(duel, StepSeconds));
         }
 
         return duel.Result;
@@ -60,14 +65,15 @@ public static class BalanceSimulator
     /// <param name="two">The rival.</param>
     /// <param name="duels">How many.</param>
     /// <param name="opponent">Career rival, to count stars; null outside the career.</param>
-    public static BalanceReport Measure(DuelRules rules, BotProfile one, BotProfile two, int duels, Opponent? opponent = null)
+    /// <param name="onlyMiddle">True if player one drops everything in the middle.</param>
+    public static BalanceReport Measure(DuelRules rules, BotProfile one, BotProfile two, int duels, Opponent? opponent = null, bool onlyMiddle = false)
     {
         int wins = 0, starterWins = 0, rounds = 0, lines = 0, stars = 0, unfinished = 0;
         var seconds = 0f;
         for (var i = 0; i < duels; i++)
         {
             var starter = i % 2 == 0 ? Side.One : Side.Two;
-            var result = Play(rules, one, two, 1000 + i, starter);
+            var result = Play(rules, one, two, 1000 + i, starter, onlyMiddle);
             if (result is null)
             {
                 unfinished++;
@@ -90,6 +96,7 @@ public static class BalanceSimulator
     /// <param name="opponent">The rival.</param>
     /// <param name="player">Bot that stands for the human.</param>
     /// <param name="duels">How many.</param>
-    public static BalanceReport Measure(Opponent opponent, BotProfile player, int duels) =>
-        Measure(opponent.Rules, player, opponent.Profile, duels, opponent);
+    /// <param name="onlyMiddle">True if the human drops everything in the middle.</param>
+    public static BalanceReport Measure(Opponent opponent, BotProfile player, int duels, bool onlyMiddle = false) =>
+        Measure(opponent.Rules, player, opponent.Profile, duels, opponent, onlyMiddle);
 }

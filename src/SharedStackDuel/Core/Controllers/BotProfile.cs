@@ -34,6 +34,9 @@ public sealed record BotProfile(
     float Malice,
     FinishStyle Finish)
 {
+    /// <summary>Reaction and step times are multiplied by this while the stack is close to the top.</summary>
+    public const float DangerPace = 0.5f;
+
     /// <summary>A beginner: slow and careless.</summary>
     public static BotProfile Easy { get; } = new(0.8f, 0.2f, 7f, 0.12f, 0f, FinishStyle.Hurry);
 

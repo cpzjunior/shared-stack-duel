@@ -18,8 +18,9 @@ why it is built this way.
 - **One shared stack:** you live in the mess your rival leaves, and your rival in yours. The
   only weapon is where you put your piece.
 - **Faster every round:** a round is one piece for each rival.
-- **Upcoming pieces in the panel of whoever gets them**, so you can plan your turn and your
-  rival's trouble with one look.
+- **Your upcoming pieces are yours:** nobody sees what the other rival will get, the computer
+  included.
+- **Two players on one keyboard:** straight from the main menu.
 - **Career with eight rivals:** each one plays differently and changes a rule: rubble, a narrow
   board, no landing guide, hidden pieces, shapes of five blocks, a rising floor.
 - **Three stars per rival:** win, clear lines, win early.
@@ -72,7 +73,8 @@ the fonts.
 | Drop and end the turn | Space | Enter | Left button | X or D-pad up |
 
 When only one person uses the keyboard, both halves work. Turns alternate, so two people can
-also share one mouse or one gamepad.
+also share one mouse or one gamepad. Between two people, who share the screen, upcoming pieces only
+appear while their owner has the turn.
 
 | | Key |
 |---|---|

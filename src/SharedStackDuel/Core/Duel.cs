@@ -25,7 +25,7 @@ public enum DuelPhase
     Over,
 }
 
-/// <summary>Read-only view of a duel, for controllers: they can look at everything and change nothing.</summary>
+/// <summary>Read-only view of a duel, for controllers: they can look, but not change anything.</summary>
 public interface IDuelView
 {
     /// <summary>The rules in play.</summary>
@@ -49,8 +49,8 @@ public interface IDuelView
     /// <summary>The piece in play, or null between pieces.</summary>
     FallingPiece? Piece { get; }
 
-    /// <summary>Upcoming pieces the players may see; the first one goes to the rival.</summary>
-    IReadOnlyList<PieceKind> Preview { get; }
+    /// <summary>True while the stack is close to the top.</summary>
+    bool InDanger { get; }
 
     /// <summary>Numbers of a rival so far.</summary>
     /// <param name="side">Which one.</param>
@@ -154,10 +154,6 @@ public sealed class Duel : IDuelView
     /// <inheritdoc />
     public FallingPiece? Piece { get; private set; }
 
-    /// <inheritdoc />
-    public IReadOnlyList<PieceKind> Preview =>
-        Enumerable.Range(0, Rules.PreviewCount).Select(_bag.Peek).ToArray();
-
     /// <summary>Playing time, without the countdown.</summary>
     public float ElapsedSeconds { get; private set; }
 
@@ -170,7 +166,7 @@ public sealed class Duel : IDuelView
     /// <summary>How much of the current pause has passed, from 0 to 1.</summary>
     public float ClearingProgress => Phase == DuelPhase.Clearing ? _phaseTime / ClearingSeconds : 0f;
 
-    /// <summary>True while the stack is close to the top.</summary>
+    /// <inheritdoc />
     public bool InDanger => _inDanger;
 
     /// <summary>Final numbers, once the duel is over.</summary>
@@ -178,6 +174,20 @@ public sealed class Duel : IDuelView
 
     /// <inheritdoc />
     public PlayerStats StatsOf(Side side) => _stats[(int)side];
+
+    /// <summary>
+    /// The upcoming pieces of one rival, which only that rival should see. They are not in
+    /// <see cref="IDuelView"/>, so a controller has no way to peek at the other side.
+    /// </summary>
+    /// <param name="side">Which rival.</param>
+    public IReadOnlyList<PieceKind> PreviewOf(Side side)
+    {
+        // The bag alternates between both rivals. Before the first turn it starts with whoever
+        // plays first; during a turn that piece is already out, so it starts with the other one.
+        var isNext = TurnNumber == 0 ? side == Turn : side != Turn;
+        var first = isNext ? 0 : 1;
+        return Enumerable.Range(0, Rules.PreviewCount).Select(i => _bag.Peek(first + i * 2)).ToArray();
+    }
 
     /// <summary>Advances the duel.</summary>
     /// <param name="deltaSeconds">Time since the last call.</param>
@@ -322,17 +332,13 @@ public sealed class Duel : IDuelView
 
     private void Fall(float dt, bool faster)
     {
-        var secondsPerRow = Rules.SecondsPerRow(Round);
-        if (faster)
-        {
-            secondsPerRow = MathF.Min(secondsPerRow, FastSecondsPerRow);
-        }
-
         _fallTime += dt;
 
-        // More than one row may pass in a frame at high speed, so this is a loop, one row at a time.
-        while (_fallTime >= secondsPerRow)
+        // More than one row may pass in a frame at high speed, so this is a loop, one row at a
+        // time. The time per row is read again for each one: it changes at the top edge.
+        while (_fallTime >= SecondsForNextRow(faster))
         {
+            var secondsPerRow = SecondsForNextRow(faster);
             var next = Piece!.Moved(0, 1);
             if (!Board.Fits(next))
             {
@@ -361,6 +367,13 @@ public sealed class Duel : IDuelView
         {
             Land(Piece, dropped: false, 0);
         }
+    }
+
+    /// <summary>The speed of the round, slower above the top edge in danger, and quick if the player asks.</summary>
+    private float SecondsForNextRow(bool faster)
+    {
+        var seconds = Piece!.Bottom < 0 ? Rules.SecondsPerAirRow(Round, InDanger) : Rules.SecondsPerRow(Round);
+        return faster ? MathF.Min(seconds, FastSecondsPerRow) : seconds;
     }
 
     /// <summary>Moving a landed piece gives it more time, but only a few times.</summary>

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using Microsoft.Xna.Framework;
 using SharedStackDuel.Core;
@@ -10,9 +9,9 @@ using SharedStackDuel.Rendering;
 namespace SharedStackDuel.Scenes;
 
 /// <summary>
-/// The two side panels and the round counter. Upcoming pieces appear in the panel of whoever
-/// will receive them, so "what do I get next?" and "what will I leave for my rival?" are
-/// answered with one look.
+/// The two side panels and the round counter. Nobody sees the upcoming pieces of the other
+/// rival: against the computer they appear in the player's panel only, and between two people,
+/// who share the screen, only while their owner has the turn.
 /// </summary>
 public static class DuelHud
 {
@@ -44,12 +43,12 @@ public static class DuelHud
             var mood = duel.Result is { } result
                 ? result.Winner == Side.Two ? Mood.Happy : Mood.Worried
                 : duel.InDanger ? Mood.Worried : Mood.Neutral;
-            PortraitArt.Draw(renderer, opponent.Id, new Vector2(right.Center.X, 500f), 40f, mood, time);
+            PortraitArt.Draw(renderer, opponent.Id, new Vector2(right.Center.X, 205f), 52f, mood, time);
         }
 
         if (banter.Key is { } key)
         {
-            renderer.DrawWrapped(renderer.UiFont, text.Get(key), right.Center.X, 590f, TextWidth, renderer.Theme.Text, 0.6f);
+            renderer.DrawWrapped(renderer.UiFont, text.Get(key), right.Center.X, 470f, TextWidth, renderer.Theme.Text, 0.6f);
         }
 
         // How many times faster than in the first round: a number the player can feel.
@@ -76,7 +75,10 @@ public static class DuelHud
         }
 
         DrawWins(renderer, setup.Match, side, new Vector2(x, 122f), color);
-        DrawPreview(renderer, text, duel, side, area, 140f);
+        if (setup.AgainstHuman || side == Side.One)
+        {
+            DrawPreview(renderer, text, duel, side, IsPreviewVisible(duel, setup, side), area, 140f);
+        }
 
         var stats = duel.StatsOf(side);
         var rows = new[]
@@ -112,15 +114,15 @@ public static class DuelHud
         }
     }
 
-    private static void DrawPreview(Renderer renderer, Localizer text, Duel duel, Side side, Rectangle area, float top)
+    private static void DrawPreview(Renderer renderer, Localizer text, Duel duel, Side side, bool visible, Rectangle area, float top)
     {
         var theme = renderer.Theme;
         ScreenDrawing.DrawFitted(renderer, text.Get("hud.next"), new Vector2(area.Center.X, top), TextWidth, theme.TextDim, 0.62f);
         var box = new Rectangle(area.X + 30, (int)top + 28, area.Width - 60, 130);
         renderer.FillRect(box, theme.Background * 0.6f);
 
-        var pieces = PiecesFor(duel, side);
-        if (duel.Rules.PreviewCount == 0)
+        var pieces = duel.PreviewOf(side);
+        if (!visible || pieces.Count == 0)
         {
             renderer.DrawTextCentered(renderer.UiFont, "?", box.Center.ToVector2(), theme.TextDim, 1.4f);
             return;
@@ -134,29 +136,12 @@ public static class DuelHud
         }
     }
 
-    /// <summary>
-    /// Upcoming pieces of one rival. The preview list alternates: during a turn, its first
-    /// piece goes to the other rival, the second comes back, and so on.
-    /// </summary>
+    /// <summary>True if the upcoming pieces of a rival may be on the screen now.</summary>
     /// <param name="duel">The duel.</param>
+    /// <param name="setup">What is being played.</param>
     /// <param name="side">Which rival.</param>
-    internal static IReadOnlyList<PieceKind> PiecesFor(Duel duel, Side side)
-    {
-        // Before the first turn nobody holds a piece yet, so the list starts with whoever plays first.
-        var owner = duel.TurnNumber == 0 ? duel.Turn : duel.Turn.Opponent();
-        var pieces = new List<PieceKind>();
-        foreach (var kind in duel.Preview)
-        {
-            if (owner == side)
-            {
-                pieces.Add(kind);
-            }
-
-            owner = owner.Opponent();
-        }
-
-        return pieces;
-    }
+    internal static bool IsPreviewVisible(Duel duel, DuelSetup setup, Side side) =>
+        setup.AgainstHuman ? duel.Turn == side : side == Side.One;
 
     /// <summary>Progress of the two extra stars, under the player's numbers.</summary>
     private static void DrawGoals(Renderer renderer, Localizer text, Duel duel, Core.Career.Opponent opponent, Vector2 top)

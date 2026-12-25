@@ -97,8 +97,8 @@ else. Then run the balance simulation: awkward shapes make duels shorter.
 1. Add a value to `OpponentId`. The order is the order of the career.
 2. Add an entry to `OpponentCatalog`: rules, `BotProfile`, lines and rounds for the stars.
 3. Add the six texts: `opponent.{Id}.name`, `.title`, `.rule`, `.intro`, `.win`, `.lose`.
-4. Give it a face in `Rendering/PortraitArt.cs`: colors in `Look`, something on its head in
-   `DrawHeadwear`.
+4. Give it a face in `Rendering/PortraitArt.cs`: colors in `Look`, hair in `DrawBehindHead` and hats
+   in `DrawOnHead`. Use `dome` for hats: a full circle would cover the face.
 5. Run the tests and the balance simulation.
 
 The career screen has room for eight rivals; for more, lower `RowHeight` in `CareerScene`.
@@ -122,7 +122,8 @@ Run it from a test or from a small console project that references the game proj
 - the rules: a smaller board and a faster speed-up shorten the duel.
 
 The current numbers are in [chapter 4](../04-career-and-balance/README.md#balance-by-simulation).
-`BalanceTests` guards the first and the last rival, and checks that every duel ends.
+`BalanceTests` guards the first and the last rival, and checks that every duel ends and that dropping
+everything in the middle (`MiddlePlayer`) does not pay off. Found another trick? Write a player for it.
 
 ## Add a sound effect
 

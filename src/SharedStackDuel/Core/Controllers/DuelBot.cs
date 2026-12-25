@@ -66,7 +66,7 @@ public sealed class DuelBot : IDuelController
             return DuelCommand.None;
         }
 
-        _wait = _profile.StepSeconds;
+        _wait = _profile.StepSeconds * Pace(duel);
         var turns = (_targetRotation - piece.Rotation + PieceShape.OrientationCount) % PieceShape.OrientationCount;
         if (turns != 0 && !_blocked)
         {
@@ -111,7 +111,7 @@ public sealed class DuelBot : IDuelController
     private void Plan(IDuelView duel, FallingPiece piece)
     {
         _plannedTurn = duel.TurnNumber;
-        _wait = _profile.ReactionSeconds;
+        _wait = _profile.ReactionSeconds * Pace(duel);
         _lastDistance = int.MaxValue;
         _blocked = false;
 
@@ -145,12 +145,11 @@ public sealed class DuelBot : IDuelController
         }
 
         placements.Sort((a, b) => b.Grade.CompareTo(a.Grade));
-        if (_profile.Malice <= 0f || duel.Preview.Count == 0)
+        if (_profile.Malice <= 0f)
         {
             return placements[0];
         }
 
-        var rivalShape = PieceCatalog.Get(duel.Preview[0]);
         var best = placements[0];
         var bestGrade = float.NegativeInfinity;
         for (var i = 0; i < Math.Min(StudiedPlacements, placements.Count); i++)
@@ -161,7 +160,7 @@ public sealed class DuelBot : IDuelController
                 break;
             }
 
-            var grade = placement.Grade - _profile.Malice * BestAnswer(duel.Board, shape, placement, rivalShape, OverTheTopGrade(duel, duel.Turn.Opponent()));
+            var grade = placement.Grade - _profile.Malice * ExpectedAnswer(duel, shape, placement);
             if (grade > bestGrade)
             {
                 bestGrade = grade;
@@ -172,6 +171,9 @@ public sealed class DuelBot : IDuelController
         return best;
     }
 
+    /// <summary>With the stack near the top, everybody sits up: the bot thinks and moves faster.</summary>
+    private static float Pace(IDuelView duel) => duel.InDanger ? BotProfile.DangerPace : 1f;
+
     /// <summary>
     /// Estimates if the piece arrives before gravity pushes it into a tower on the way. The
     /// bot follows its own trip: first the turns, then one column at a time, falling meanwhile.
@@ -179,17 +181,19 @@ public sealed class DuelBot : IDuelController
     private bool CanReach(IDuelView duel, PieceShape shape, Placement placement)
     {
         var turns = placement.Rotation == 3 ? 1 : placement.Rotation;
-        var seconds = _profile.ReactionSeconds + turns * _profile.StepSeconds;
+        var step = _profile.StepSeconds * Pace(duel);
+        var seconds = _profile.ReactionSeconds * Pace(duel) + turns * step;
         var piece = FallingPiece.Spawn(shape, duel.Board.Width);
         for (var i = 0; i < turns; i++)
         {
             piece = piece.Turned(placement.Rotation == 3 ? -1 : 1);
         }
 
-        var secondsPerRow = duel.Rules.SecondsPerRow(duel.Round);
+        var airRows = -1 - piece.Bottom;
         while (true)
         {
-            if (!duel.Board.Fits(piece.Moved(0, (int)(seconds / secondsPerRow))))
+            var rows = duel.Rules.RowsFallen(duel.Round, duel.InDanger, seconds, Math.Max(0, airRows));
+            if (!duel.Board.Fits(piece.Moved(0, rows)))
             {
                 return false;
             }
@@ -200,7 +204,7 @@ public sealed class DuelBot : IDuelController
             }
 
             piece = piece.Moved(Math.Sign(placement.X - piece.X), 0);
-            seconds += _profile.StepSeconds;
+            seconds += step;
         }
     }
 
@@ -208,20 +212,32 @@ public sealed class DuelBot : IDuelController
     private static float OverTheTopGrade(IDuelView duel, Side side) =>
         duel.StatsOf(side).Score > duel.StatsOf(side.Opponent()).Score + duel.Rules.SurvivorBonus ? Victory : StackEvaluator.Defeat;
 
-    /// <summary>The best grade the rival can reach after a placement. Low is good news for the bot.</summary>
-    private static float BestAnswer(Board board, PieceShape shape, Placement placement, PieceShape rivalShape, float overTheTop)
+    /// <summary>
+    /// How well the rival can answer a placement, on average. Low is good news for the bot. It
+    /// does not know which piece the rival will get, as nobody does, so it tries every shape of
+    /// the set and takes the average of the best answers.
+    /// </summary>
+    private static float ExpectedAnswer(IDuelView duel, PieceShape shape, Placement placement)
     {
-        var after = board.Clone();
+        var after = duel.Board.Clone();
         after.Place(after.Dropped(Above(shape, placement.Rotation, placement.X)), BlockOwner.Rubble);
         after.ClearFullRows();
 
-        var best = StackEvaluator.Defeat;
-        foreach (var answer in GradePlacements(after, rivalShape, overTheTop))
+        var overTheTop = OverTheTopGrade(duel, duel.Turn.Opponent());
+        var kinds = PieceCatalog.KindsIn(duel.Rules.Pieces);
+        var total = 0f;
+        foreach (var kind in kinds)
         {
-            best = MathF.Max(best, answer.Grade);
+            var best = StackEvaluator.Defeat;
+            foreach (var answer in GradePlacements(after, PieceCatalog.Get(kind), overTheTop))
+            {
+                best = MathF.Max(best, answer.Grade);
+            }
+
+            total += best;
         }
 
-        return best;
+        return total / kinds.Count;
     }
 
     private static void ForEachDrop(Board board, PieceShape shape, Action<int, int, Board, int, bool> visit)
