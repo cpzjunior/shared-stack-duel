@@ -1,0 +1,127 @@
+| 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
+|---|---|---|
+
+# 4. Career and balance
+
+Eight rivals, each one a line of data, tuned with numbers instead of guesses.
+
+<table>
+<tr>
+<td align="center"><img src="../media/images/career.png" alt="Career"><br><sub>Career</sub></td>
+<td align="center"><img src="../media/images/rival.png" alt="The champion, before the duel"><br><sub>The champion, before the duel</sub></td>
+</tr>
+</table>
+
+## One new idea per rival
+
+| # | Rival | What changes | What it teaches |
+|---|---|---|---|
+| 1 | Pip, the apprentice | 10 x 11 board, pieces of 2 and 3 blocks, slow | The turn and the shared stack |
+| 2 | Marla, the mason | 12 x 14 board, pieces of 3 and 4 blocks | The real duel |
+| 3 | Dusty, the scrap collector | Four rows of rubble at the start | Digging or building over |
+| 4 | Vera, the architect | Nine columns, no landing guide | Reading the board |
+| 5 | Bruno, the bulldozer | Starts fast and speeds up 13% per round | Deciding quickly |
+| 6 | Nyx, the night guard | Five rows of rubble, hidden pieces | Playing without a plan |
+| 7 | Otto, the inventor | Three shapes of five blocks | Living with ugly stacks |
+| 8 | Keystone, the champion | The floor rises every three rounds | All of it, against someone who plays against you |
+
+In code, a rival is an entry in `OpponentCatalog`:
+
+```csharp
+new(
+    OpponentId.Dusty,
+    new DuelRules { StartSecondsPerRow = 0.75f, SpeedUpPerRound = 0.92f, StartingRubbleRows = 4 },
+    new BotProfile(1f, 0.28f, 8f, 0.14f, 0.1f, false),
+    LinesForStar: 3,
+    RoundsForStar: 18),
+```
+
+The rising floor never decides a duel: it stays still when the top row is taken. Only a piece
+placed by a player can end it.
+
+## Stars
+
+| Star | How | Why |
+|---|---|---|
+| Survivor | Win | It opens the next rival |
+| Builder | Win and clear some lines | Asks you to help the stack, which also helps your rival |
+| Quick | Win by a certain round | Asks you to be mean instead |
+
+The last two pull in opposite directions, so it may take two duels to get both. That is why stars
+add up: `CareerProgress` remembers each one.
+
+## Balance by simulation
+
+`BalanceSimulator` plays duels between a bot that stands for the human and the rival. 300 duels
+for each cell, alternating who starts. Share of duels **won by the player**:
+
+| Rival | Weak player | Medium player | Strong player | Rounds* | Time* |
+|---|---|---|---|---|---|
+| Pip | 86% | 96% | 98% | 23 | 2:01 |
+| Marla | 62% | 91% | 99% | 18 | 1:24 |
+| Dusty | 60% | 84% | 98% | 18 | 1:11 |
+| Vera | 45% | 59% | 90% | 18 | 0:52 |
+| Bruno | 48% | 47% | 74% | 15 | 0:43 |
+| Nyx | 40% | 50% | 57% | 24 | 1:08 |
+| Otto | 19% | 29% | 60% | 18 | 0:43 |
+| Keystone | 7% | 27% | 50% | 15 | 0:35 |
+
+\* Average with the medium player.
+
+How to read it:
+
+- A weak player wins almost nine out of ten duels against Pip and almost none against Keystone,
+  falling most of the way.
+- Even a strong bot only gets about half of the duels against the champion: she is hard, not
+  unfair.
+- **Who starts does not matter:** the starter won between 44% and 53% of the duels, which is chance
+  with this many. The start alternates in long matches anyway, so it also *feels* fair.
+- **Every duel ended.** Falling and landing times shrink until nobody can keep up.
+- Nyx separates players the least. With hidden pieces nobody can plan trouble for the rival, so
+  the duel is about nerves.
+
+Bots are not people. The table shows the *shape* of the curve and finds disasters; whether a
+rival is fun needs a playtest.
+
+### What the numbers taught
+
+**On a shared stack, building well is not enough.** In the first simulations every match was near
+50%, whatever the skill. A careless rival ruins the stack for both, and the careful one inherits
+the mess. Skill only showed in the last turns, and there pieces had no time to move. Raising the
+starting point four rows above the top fixed it
+([chapter 2](../02-the-duel/README.md#four-free-rows-above-the-top)).
+
+**Hands and head weigh about the same.** Against Marla, the medium player wins 91%. Changing one
+thing about her at a time (300 duels each):
+
+| Change in Marla | The medium player wins |
+|---|---|
+| None | 91% |
+| No errors at all (`Sloppiness` and `SlipChance` at 0) | 69% |
+| Twice the errors | 95% |
+| Half the reaction and step time | 77% |
+| 50% more reaction and step time | 95% |
+
+Making an easy rival worse changes little. Making her better is what moves the numbers.
+
+**Speed alone turns the end into luck.** The first version of the game took too long. Doubling the
+speed gain per round was the obvious answer, and it made duels shorter, but pieces became
+unplayable before the stack was high, and skill mattered less. A lower board together with the
+same gain ends duels even sooner and keeps skill in charge. Marla against the weak player, 200
+duels each:
+
+| Version | Time | The weak player wins |
+|---|---|---|
+| First: 4% per round, 18 rows | 2:43 | 70% |
+| Double gain (8%), 18 rows | 1:59 | 45% |
+| Double gain (8%), 14 rows | 1:37 | 58% |
+
+The game uses the last one, with slightly slower hands for Marla. To shorten a duel, bring the end
+closer before making the way there faster.
+
+## Debug mode
+
+In Debug builds, **F9** wins and **F10** loses at once, through the normal events, so stars and
+unlocks work as usual. Release builds do not have these keys.
+
+Previous: [3. How-to recipes](../03-how-to/README.md) · Next: [5. Audio](../05-audio/README.md)

@@ -1,0 +1,122 @@
+| 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
+|---|---|---|
+
+# Shared Stack Duel
+
+Dois rivais, um tabuleiro. Você posiciona uma peça, o rival posiciona a próxima, e tudo cai um
+pouco mais rápido a cada rodada. Perde quem pousar uma peça acima do topo. Um duelo de blocos
+por turnos feito com MonoGame (C#/.NET), contra outra pessoa ou contra o computador.
+
+Este é um **jogo didático**, feito com a skill
+[create-didactic-monogame](https://github.com/cpzjunior/skills/tree/main/game-development/create-didactic-monogame):
+o código é todo documentado, e a [documentação](#aprenda-com-o-código) explica como e por que
+ele foi feito assim.
+
+## Recursos
+
+- **Uma pilha só:** você vive na bagunça que o rival deixa, e ele na sua. A única arma é o lugar
+  onde você põe a peça.
+- **Mais rápido a cada rodada:** uma rodada é uma peça para cada rival.
+- **Próximas peças no painel de quem vai recebê-las**, para planejar a sua vez e o problema do
+  rival com um olhar só.
+- **Carreira com oito rivais:** cada um joga de um jeito e muda uma regra: entulho, tabuleiro
+  estreito, sem guia de queda, peças escondidas, formas de cinco blocos, chão que sobe.
+- **Três estrelas por rival:** resistir, eliminar linhas, vencer cedo.
+- **Duelo rápido:** contra uma pessoa no mesmo computador ou três níveis de computador, com
+  velocidade, tabuleiro, peças, tamanho da partida (um duelo, melhor de 3 ou de 5) e chão que
+  sobe à sua escolha.
+- **Opções:** 5 idiomas (English, Português, Español, Italiano, Deutsch); volume geral, da música
+  e dos efeitos; teclado, mouse ou controle para cada jogador; tela cheia; 4 temas de cores;
+  chave para os efeitos de movimento.
+- **Os blocos têm marcas, não só cores**, então o jogo não depende de distinguir duas cores.
+- **Sem arquivos de arte ou som, só as fontes:** a arte é feita de formas simples, e os efeitos e
+  a música do menu são sintetizados no código.
+
+## Telas
+
+<table>
+<tr>
+<td align="center"><img src="docs/media/images/main-menu.png" alt="Menu principal"><br><sub>Menu principal</sub></td>
+<td align="center"><img src="docs/media/images/career.png" alt="Carreira"><br><sub>Carreira</sub></td>
+<td align="center"><img src="docs/media/images/rival.png" alt="A campeã, antes do duelo"><br><sub>A campeã, antes do duelo</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/duel.png" alt="Um duelo na rodada 8"><br><sub>Um duelo na rodada 8</sub></td>
+<td align="center"><img src="docs/media/images/quick-duel.png" alt="Duelo rápido"><br><sub>Duelo rápido</sub></td>
+<td align="center"><img src="docs/media/images/two-players.png" alt="Duas pessoas em um teclado"><br><sub>Duas pessoas em um teclado</sub></td>
+</tr>
+</table>
+
+## Requisitos
+
+- [SDK do .NET 10](https://dotnet.microsoft.com/download)
+- Windows, Linux ou macOS (MonoGame DesktopGL)
+
+## Como rodar
+
+```bash
+dotnet run --project src/SharedStackDuel
+dotnet test
+```
+
+O primeiro build restaura as ferramentas de conteúdo do MonoGame (`.config/dotnet-tools.json`) e
+gera as fontes.
+
+## Como jogar
+
+| | Teclado, jogador 1 | Teclado, jogador 2 | Mouse | Controle |
+|---|---|---|---|---|
+| Mover | A, D | Esquerda, Direita | Mover o mouse | Direcional ou analógico esquerdo |
+| Girar | W (Q: ao contrário) | Cima (Ctrl direito: ao contrário) | Botão direito ou roda | A (B: ao contrário) |
+| Cair mais rápido | S | Baixo | Segurar o botão do meio | Baixo |
+| Soltar e encerrar a vez | Espaço | Enter | Botão esquerdo | X ou direcional para cima |
+
+Quando só uma pessoa usa o teclado, as duas metades funcionam. Como as vezes se alternam, duas
+pessoas também podem dividir um mouse ou um controle.
+
+| | Tecla |
+|---|---|
+| Pausa | Esc, P ou Start |
+| Menus | Setas, Enter, Esc; mouse; direcional, A, B |
+| Tela cheia | F11 ou Alt+Enter |
+| Captura de tela | F2 |
+| Gravar vídeo (precisa do ffmpeg) | F3 |
+
+Complete uma linha para eliminá-la. Linhas dão pontos e espaço, mas pontos nunca decidem um
+duelo: só uma peça que pousa acima da linha tracejada decide. Antes de limpar, lembre quem joga
+em seguida.
+
+Nos builds de Debug, **F9** vence e **F10** perde na hora, útil para explorar a carreira. Para
+recomeçar, use **Apagar progresso da carreira** na tela da carreira.
+
+## Aprenda com o código
+
+| Capítulo | O que você vai aprender |
+|---|---|
+| [1. Arquitetura](docs/01-architecture/README.pt-BR.md) | Camadas, a regra "o Core não conhece o MonoGame", padrões |
+| [2. O duelo](docs/02-the-duel/README.pt-BR.md) | Loop do jogo, turnos, gravidade, girar perto da parede, tempo de pouso, o jogador do computador |
+| [3. Receitas](docs/03-how-to/README.pt-BR.md) | Adicionar tela, texto, idioma, opção, forma, rival, som; capturar; publicar |
+| [4. Carreira e equilíbrio](docs/04-career-and-balance/README.pt-BR.md) | Etapas como dados, estrelas e ajuste por simulação |
+| [5. Áudio](docs/05-audio/README.pt-BR.md) | Como sons e música são sintetizados sem arquivos |
+
+Regras garantidas pelo build: avisos são erros, sem usings implícitos, tipos de referência
+anuláveis e **documentação XML obrigatória** em todo membro público.
+
+## Publicação
+
+`scripts/publish.ps1` roda os testes e gera um zip autocontido por sistema em
+`artifacts/release/<versão>/` ([detalhes](docs/03-how-to/README.pt-BR.md#publicar-uma-versão)).
+
+## Contribuições e licença
+
+Contribuições são bem-vindas: veja [CONTRIBUTING](CONTRIBUTING.pt-BR.md). O código está sob a
+[Licença MIT](LICENSE).
+
+## Créditos
+
+Conceito original: [Shared Stack Duel: One Board, Two Rivals](https://github.com/cpzjunior/project-ideas/tree/main/game-concepts/beginner/shared-stack-duel-one-board-two-rivals),
+do repositório [project-ideas](https://github.com/cpzjunior/project-ideas).
+
+Fontes: [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack) e Anonymous Pro (Mark
+Simonson), ambas sob a SIL Open Font License (veja `src/SharedStackDuel/Content/Fonts`).
+Música e efeitos sonoros: originais, gerados pelo código do jogo.
