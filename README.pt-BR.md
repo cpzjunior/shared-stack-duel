@@ -1,7 +1,7 @@
 | 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
 |---|---|---|
 
-# Shared Stack Duel
+# Shared Stack Duel: One Board, Two Rivals
 
 Dois rivais, um tabuleiro. Você posiciona uma peça, o rival posiciona a próxima, e tudo cai um
 pouco mais rápido a cada rodada. O duelo acaba quando uma peça pousa acima
@@ -120,7 +120,7 @@ anuláveis e **documentação XML obrigatória** em todo membro público.
 
 ## Publicação
 
-`scripts/publish.ps1` roda os testes e gera um zip autocontido por sistema em
+`scripts/publish.ps1` roda os testes e gera um pacote autocontido por sistema em
 `artifacts/release/<versão>/` ([detalhes](docs/03-how-to/README.pt-BR.md#publicar-uma-versão)).
 
 ## Contribuições e licença

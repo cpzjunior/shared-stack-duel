@@ -10,4 +10,4 @@ Sound: value in `SoundCue`, synthesis in the `AudioService` constructor, play in
 
 Capture: F2 saves a 1280x720 PNG to `Pictures/Shared Stack Duel/`; F3 toggles a silent H.264 60 fps MP4 in `Videos/Shared Stack Duel/` through an external ffmpeg on the PATH (Windows: `winget install Gyan.FFmpeg`, then reopen the terminal or IDE). Messages and the red dot are drawn on the window only. Stop with F3 or by closing the window; killing the process can leave a broken file. Implementation: `Rendering/FrameCapture.cs`.
 
-Release: change `<Version>` in the csproj and `GameInfo.Version`, run `./scripts/publish.ps1` (PowerShell 7; tests, self-contained zips for win-x64 and linux-x64 by default, SHA-256), tag and attach the zips. Zips made on Windows lose the Unix execute bit.
+Release: change `<Version>` in the csproj and `GameInfo.Version`, run `./scripts/publish.ps1` (PowerShell 7.4+, copied unchanged from the skill; tests, one self-contained package per runtime (Windows `.zip`, Linux and macOS `.tar.gz`, each x64 and ARM64), SHA-256), tag `v<version>` and attach the packages.

@@ -1,7 +1,7 @@
 | 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
 |---|---|---|
 
-# Shared Stack Duel
+# Shared Stack Duel: One Board, Two Rivals
 
 Two rivals, one board. You place a piece, your rival places the next one, and everything falls
 a little faster every round. The duel ends when a piece
@@ -119,7 +119,7 @@ and **mandatory XML documentation** for every public member.
 
 ## Release
 
-`scripts/publish.ps1` runs the tests and builds a self-contained zip per system in
+`scripts/publish.ps1` runs the tests and builds a self-contained package per system in
 `artifacts/release/<version>/` ([details](docs/03-how-to/README.md#publish-a-release)).
 
 ## Contributing and license
