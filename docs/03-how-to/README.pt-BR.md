@@ -191,7 +191,7 @@ os codifica. Bom saber:
 2. Rode `./scripts/publish.ps1` na raiz do repositório. Ele roda os testes, publica um build
    de Release autocontido por sistema (o jogador não precisa do .NET) e compacta cada um em
    `artifacts/release/<versão>/`, mostrando o SHA-256 de cada zip.
-3. Crie a tag `<versão>` (por exemplo `1.0.0`) no GitHub e anexe os zips à versão. Mantenha
+3. Crie a tag `v<versão>` (por exemplo `v1.1.0`) no GitHub e anexe os zips à versão. Mantenha
    as notas de versão curtas.
 
 Os sistemas padrão são `win-x64` e `linux-x64`; escolha outros com

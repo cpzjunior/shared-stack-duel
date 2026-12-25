@@ -183,7 +183,7 @@ process, which encodes them. Things to know:
 2. Run `./scripts/publish.ps1` from the repository root. It runs the tests, publishes a
    self-contained Release build per system (players do not need .NET) and zips each one
    into `artifacts/release/<version>/`, printing the SHA-256 of each zip.
-3. Create the `<version>` tag (for example `1.0.0`) on GitHub and attach the zips to the
+3. Create the `v<version>` tag (for example `v1.1.0`) on GitHub and attach the zips to the
    release. Keep the release notes short.
 
 Default systems are `win-x64` and `linux-x64`; choose others with
