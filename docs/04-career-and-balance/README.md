@@ -16,12 +16,12 @@ Eight rivals, each one a line of data, tuned with numbers instead of guesses.
 
 | # | Rival | What changes | What it teaches |
 |---|---|---|---|
-| 1 | Pip, the apprentice | 10 x 11 board, pieces of 2 and 3 blocks, slow | The turn and the shared stack |
-| 2 | Marla, the mason | 12 x 14 board, pieces of 3 and 4 blocks | The real duel |
-| 3 | Dusty, the scrap collector | Four rows of rubble at the start | Digging or building over |
+| 1 | Pip, the apprentice | 8 x 9 board, pieces of 2 and 3 blocks | The turn and the shared stack |
+| 2 | Marla, the mason | 12 x 12 board, pieces of 3 and 4 blocks | The real duel |
+| 3 | Dusty, the scrap collector | Three rows of rubble at the start | Digging or building over |
 | 4 | Vera, the architect | Nine columns, no landing guide | Reading the board |
-| 5 | Bruno, the bulldozer | Starts fast and speeds up 13% per round | Deciding quickly |
-| 6 | Nyx, the night guard | Five rows of rubble, hidden pieces | Playing without a plan |
+| 5 | Bruno, the bulldozer | Starts fast and speeds up 16% per round | Deciding quickly |
+| 6 | Nyx, the night guard | Four rows of rubble, hidden pieces | Playing without a plan |
 | 7 | Otto, the inventor | Three shapes of five blocks | Living with ugly stacks |
 | 8 | Keystone, the champion | The floor rises every three rounds | All of it, against someone who plays against you |
 
@@ -30,10 +30,10 @@ In code, a rival is an entry in `OpponentCatalog`:
 ```csharp
 new(
     OpponentId.Dusty,
-    new DuelRules { StartSecondsPerRow = 0.75f, SpeedUpPerRound = 0.92f, StartingRubbleRows = 4 },
-    new BotProfile(1f, 0.28f, 8f, 0.14f, 0.1f, false),
-    LinesForStar: 3,
-    RoundsForStar: 18),
+    new DuelRules { StartSecondsPerRow = 0.49f, SpeedUpPerRound = 0.9f, StartingRubbleRows = 3 },
+    new BotProfile(1.3f, 0.38f, 8f, 0.14f, 0.1f, FinishStyle.Hurry),
+    LinesForStar: 2,
+    RoundsForStar: 13),
 ```
 
 The rising floor never decides a duel: it stays still when the top row is taken. Only a piece
@@ -43,7 +43,7 @@ placed by a player can end it.
 
 | Star | How | Why |
 |---|---|---|
-| Survivor | Win | It opens the next rival |
+| Winner | Win | It opens the next rival |
 | Builder | Win and clear some lines | Asks you to help the stack, which also helps your rival |
 | Quick | Win by a certain round | Asks you to be mean instead |
 
@@ -55,30 +55,29 @@ add up: `CareerProgress` remembers each one.
 `BalanceSimulator` plays duels between a bot that stands for the human and the rival. 300 duels
 for each cell, alternating who starts. Share of duels **won by the player**:
 
-| Rival | Weak player | Medium player | Strong player | Rounds* | Time* |
-|---|---|---|---|---|---|
-| Pip | 86% | 96% | 98% | 23 | 2:01 |
-| Marla | 62% | 91% | 99% | 18 | 1:24 |
-| Dusty | 60% | 84% | 98% | 18 | 1:11 |
-| Vera | 45% | 59% | 90% | 18 | 0:52 |
-| Bruno | 48% | 47% | 74% | 15 | 0:43 |
-| Nyx | 40% | 50% | 57% | 24 | 1:08 |
-| Otto | 19% | 29% | 60% | 18 | 0:43 |
-| Keystone | 7% | 27% | 50% | 15 | 0:35 |
+| Rival | Weak player | Medium player | Strong player | Rounds* | Time* | Time, waiting** |
+|---|---|---|---|---|---|---|
+| Pip | 76% | 96% | 99% | 12 | 0:52 | 1:25 |
+| Marla | 65% | 88% | 99% | 12 | 0:53 | 1:26 |
+| Dusty | 52% | 88% | 97% | 12 | 0:50 | 1:15 |
+| Vera | 55% | 64% | 92% | 12 | 0:35 | 0:59 |
+| Bruno | 52% | 49% | 75% | 11 | 0:29 | 0:41 |
+| Nyx | 43% | 52% | 61% | 16 | 0:43 | 1:00 |
+| Otto | 33% | 35% | 84% | 13 | 0:31 | 0:54 |
+| Keystone | 15% | 23% | 60% | 11 | 0:25 | 0:44 |
 
-\* Average with the medium player.
+\* Average with the medium player, who drops every piece.
+\** Average with a weak player who never drops pieces (`BotProfile.Patient`).
 
 How to read it:
 
-- A weak player wins almost nine out of ten duels against Pip and almost none against Keystone,
-  falling most of the way.
-- Even a strong bot only gets about half of the duels against the champion: she is hard, not
-  unfair.
-- **Who starts does not matter:** the starter won between 44% and 53% of the duels, which is chance
-  with this many. The start alternates in long matches anyway, so it also *feels* fair.
+- A weak player wins 76% of the duels against Pip and 15% against Keystone.
+- A strong player wins 60% against the champion: she is hard, not unfair.
+- **Who starts does not matter:** the starter won between 44% and 54% of the duels, close to a
+  coin toss. The start alternates in long matches anyway, so it also *feels* fair.
 - **Every duel ended.** Falling and landing times shrink until nobody can keep up.
-- Nyx separates players the least. With hidden pieces nobody can plan trouble for the rival, so
-  the duel is about nerves.
+- Some winners went over the top themselves, with a lead larger than the bonus: 21% of the
+  medium player's duels against Pip, and 0% to 8% against the others.
 
 Bots are not people. The table shows the *shape* of the curve and finds disasters; whether a
 rival is fun needs a playtest.
@@ -91,18 +90,15 @@ the mess. Skill only showed in the last turns, and there pieces had no time to m
 starting point four rows above the top fixed it
 ([chapter 2](../02-the-duel/README.md#four-free-rows-above-the-top)).
 
-**Hands and head weigh about the same.** Against Marla, the medium player wins 91%. Changing one
-thing about her at a time (300 duels each):
+**Hands weigh more than head.** Changing one thing about Marla at a time (300 duels each):
 
 | Change in Marla | The medium player wins |
 |---|---|
-| None | 91% |
-| No errors at all (`Sloppiness` and `SlipChance` at 0) | 69% |
-| Twice the errors | 95% |
-| Half the reaction and step time | 77% |
-| 50% more reaction and step time | 95% |
-
-Making an easy rival worse changes little. Making her better is what moves the numbers.
+| None | 88% |
+| No errors at all (`Sloppiness` and `SlipChance` at 0) | 88% |
+| Twice the errors | 90% |
+| Half the reaction and step time | 79% |
+| 50% more reaction and step time | 94% |
 
 **Speed alone turns the end into luck.** The first version of the game took too long. Doubling the
 speed gain per round was the obvious answer, and it made duels shorter, but pieces became
@@ -116,8 +112,13 @@ duels each:
 | Double gain (8%), 18 rows | 1:59 | 45% |
 | Double gain (8%), 14 rows | 1:37 | 58% |
 
-The game uses the last one, with slightly slower hands for Marla. To shorten a duel, bring the end
-closer before making the way there faster.
+To shorten a duel, bring the end closer before making the way there faster.
+
+**Measure the player you have, not the one you imagine.** That version still felt endless to the
+first person who played it. The bots always dropped their pieces, and people often let them fall.
+A bot that waits (`BotProfile.Patient`) showed the truth: the first duel took almost four minutes,
+not two and a half. The answer was a faster *start*, because the first rounds are the longest ones,
+and even lower boards. `BalanceTests` now measures the first duel with the patient bot.
 
 ## Debug mode
 

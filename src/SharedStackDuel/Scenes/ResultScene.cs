@@ -151,13 +151,14 @@ public sealed class ResultScene : Scene
         };
         for (var i = 0; i < rows.Length; i++)
         {
-            var y = 330f + i * 40f;
+            var y = 326f + i * 38f;
             ScreenDrawing.DrawFitted(renderer, rows[i].Item1, new Vector2(640f, y), 220f, theme.TextDim, 0.68f);
             renderer.DrawText(font, rows[i].Item2.ToString(CultureInfo.InvariantCulture), new Vector2(left, y), theme.Text, TextAlign.Center, 0.72f);
             renderer.DrawText(font, rows[i].Item3.ToString(CultureInfo.InvariantCulture), new Vector2(right, y), theme.Text, TextAlign.Center, 0.72f);
         }
 
-        ScreenDrawing.DrawFitted(renderer, Text.Format("result.length", _result.Rounds, ScreenDrawing.Clock(_result.Seconds)), new Vector2(640f, 464f), 660f, theme.TextDim, 0.62f);
+        ScreenDrawing.DrawFitted(renderer, _setup.DescribeEnd(_result, Text), new Vector2(640f, 448f), 660f, theme.Text, 0.62f);
+        ScreenDrawing.DrawFitted(renderer, Text.Format("result.length", _result.Rounds, ScreenDrawing.Clock(_result.Seconds)), new Vector2(640f, 475f), 660f, theme.TextDim, 0.62f);
     }
 
     private void GoBack() => Services.Scenes.Switch(_setup.Opponent is null ? _setup.ReturnTo : new CareerScene(Services, new MainMenuScene(Services)));

@@ -171,7 +171,7 @@ public static class BlockArt
     /// <param name="owner">Whose turn it is.</param>
     public static void DrawGuide(Renderer renderer, BoardLayout layout, FallingPiece landing, BlockOwner owner)
     {
-        // Red when landing there loses the duel: the guide also teaches the rule.
+        // Red when landing there ends the duel and pays the rival: the guide teaches the rule too.
         var color = landing.Y < 0 ? renderer.Theme.Bad : ColorOf(renderer.Theme, owner);
         foreach (var cell in landing.Cells)
         {

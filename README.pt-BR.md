@@ -4,7 +4,8 @@
 # Shared Stack Duel
 
 Dois rivais, um tabuleiro. Você posiciona uma peça, o rival posiciona a próxima, e tudo cai um
-pouco mais rápido a cada rodada. Perde quem pousar uma peça acima do topo. Um duelo de blocos
+pouco mais rápido a cada rodada. O duelo acaba quando uma peça pousa acima
+do topo: quem sobrevive ganha 300 pontos, e vence a maior pontuação. Um duelo de blocos
 por turnos feito com MonoGame (C#/.NET), contra outra pessoa ou contra o computador.
 
 Este é um **jogo didático**, feito com a skill
@@ -21,7 +22,7 @@ ele foi feito assim.
   rival com um olhar só.
 - **Carreira com oito rivais:** cada um joga de um jeito e muda uma regra: entulho, tabuleiro
   estreito, sem guia de queda, peças escondidas, formas de cinco blocos, chão que sobe.
-- **Três estrelas por rival:** resistir, eliminar linhas, vencer cedo.
+- **Três estrelas por rival:** vencer, eliminar linhas, vencer cedo.
 - **Duelo rápido:** contra uma pessoa no mesmo computador ou três níveis de computador, com
   velocidade, tabuleiro, peças, tamanho da partida (um duelo, melhor de 3 ou de 5) e chão que
   sobe à sua escolha.
@@ -41,7 +42,7 @@ ele foi feito assim.
 <td align="center"><img src="docs/media/images/rival.png" alt="A campeã, antes do duelo"><br><sub>A campeã, antes do duelo</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/media/images/duel.png" alt="Um duelo na rodada 8"><br><sub>Um duelo na rodada 8</sub></td>
+<td align="center"><img src="docs/media/images/duel.png" alt="Um duelo na rodada 6"><br><sub>Um duelo na rodada 6</sub></td>
 <td align="center"><img src="docs/media/images/quick-duel.png" alt="Duelo rápido"><br><sub>Duelo rápido</sub></td>
 <td align="center"><img src="docs/media/images/two-players.png" alt="Duas pessoas em um teclado"><br><sub>Duas pessoas em um teclado</sub></td>
 </tr>
@@ -82,9 +83,10 @@ pessoas também podem dividir um mouse ou um controle.
 | Captura de tela | F2 |
 | Gravar vídeo (precisa do ffmpeg) | F3 |
 
-Complete uma linha para eliminá-la. Linhas dão pontos e espaço, mas pontos nunca decidem um
-duelo: só uma peça que pousa acima da linha tracejada decide. Antes de limpar, lembre quem joga
-em seguida.
+Complete uma linha para eliminá-la: linhas dão pontos e espaço. Quando uma peça pousa acima da
+linha tracejada, o duelo acaba, o outro rival ganha **300 pontos** e vence a maior pontuação (no
+empate, vence quem sobreviveu). Uma vantagem grande paga o estouro; uma pequena, não. Antes de
+limpar, lembre quem joga em seguida.
 
 Nos builds de Debug, **F9** vence e **F10** perde na hora, útil para explorar a carreira. Para
 recomeçar, use **Apagar progresso da carreira** na tela da carreira.

@@ -216,7 +216,7 @@ public class DuelTests
     }
 
     [Fact]
-    public void Whoever_lands_above_the_top_loses()
+    public void Landing_above_the_top_ends_the_duel_and_pays_the_survivor()
     {
         var ends = Record<DuelEnded>();
         var duel = Start();
@@ -232,7 +232,60 @@ public class DuelTests
             }
         }
 
-        Assert.Equal(duel.Result, Assert.Single(ends).Result);
+        var result = Assert.Single(ends).Result;
+        Assert.Equal(duel.Result, result);
+        Assert.Equal(result.Winner, result.Survivor);
+
+        // Nobody cleared a row, so the score is the pieces plus the bonus.
+        var survivor = result.StatsOf(result.Survivor);
+        Assert.Equal(survivor.Pieces * PlayerStats.PointsPerPiece + duel.Rules.SurvivorBonus, survivor.Score);
+    }
+
+    [Theory]
+    [InlineData(50, Side.One)]
+    [InlineData(300, Side.Two)]
+    public void A_leader_over_the_top_wins_only_with_more_than_the_bonus(int bonus, Side winner)
+    {
+        // Player one clears a row (100 points) and later goes over the top.
+        var duel = Start(new DuelRules { StartSecondsPerRow = 100f, SurvivorBonus = bonus });
+        var bottom = duel.Board.Dropped(duel.Piece!).Cells.Where(cell => cell.Y == duel.Board.Height - 1).Select(cell => cell.X).ToHashSet();
+        for (var x = 0; x < duel.Board.Width; x++)
+        {
+            if (!bottom.Contains(x))
+            {
+                duel.Board.Set(x, duel.Board.Height - 1, BlockOwner.Two);
+            }
+        }
+
+        Drop(duel);
+        Drop(duel);
+        for (var x = 0; x < duel.Board.Width - 1; x++)
+        {
+            duel.Board.Set(x, 0, BlockOwner.Rubble);
+        }
+
+        Drop(duel);
+
+        Assert.Equal(Side.Two, duel.Result!.Survivor);
+        Assert.Equal(winner, duel.Result.Winner);
+    }
+
+    [Fact]
+    public void The_survivor_wins_a_tie()
+    {
+        // One piece each and no bonus: the scores are equal when player one goes over the top.
+        var duel = Start(new DuelRules { StartSecondsPerRow = 100f, SurvivorBonus = 0 });
+        Drop(duel);
+        Drop(duel);
+        for (var x = 0; x < duel.Board.Width - 1; x++)
+        {
+            duel.Board.Set(x, 0, BlockOwner.Rubble);
+        }
+
+        Drop(duel);
+
+        Assert.Equal(duel.StatsOf(Side.One).Score, duel.StatsOf(Side.Two).Score);
+        Assert.Equal(Side.Two, duel.Result!.Winner);
     }
 
     [Fact]
@@ -281,9 +334,9 @@ public class DuelTests
     public void Starting_rubble_and_danger_are_announced()
     {
         var dangers = Record<DangerChanged>();
-        var duel = Start(new DuelRules { StartingRubbleRows = 10 });
+        var duel = Start(new DuelRules { StartingRubbleRows = 9 });
 
-        Assert.Equal(10, duel.Board.StackHeight);
+        Assert.Equal(9, duel.Board.StackHeight);
         Assert.True(Assert.Single(dangers).InDanger);
     }
 
@@ -372,7 +425,7 @@ public class InputTests
     [Fact]
     public void The_mouse_points_at_the_middle_of_the_piece_and_stays_inside()
     {
-        var layout = Rendering.BoardLayout.For(new Board(12, 14));
+        var layout = Rendering.BoardLayout.For(new Board(12, 12));
 
         Assert.Equal(5, layout.ColumnFor(640f, 2));
         Assert.Equal(0, layout.ColumnFor(0f, 3));

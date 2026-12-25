@@ -88,8 +88,11 @@ public static class DuelHud
         for (var i = 0; i < rows.Length; i++)
         {
             var y = 325f + i * 36f;
+
+            // Points decide the duel, so the leader's score stands out.
+            var leads = i == 0 && stats.Score > duel.StatsOf(side.Opponent()).Score;
             renderer.DrawText(font, rows[i].Item1, new Vector2(area.X + 20f, y), theme.TextDim, TextAlign.Left, 0.66f);
-            renderer.DrawText(font, rows[i].Item2.ToString(CultureInfo.InvariantCulture), new Vector2(area.Right - 20f, y), theme.Text, TextAlign.Right, 0.66f);
+            renderer.DrawText(font, rows[i].Item2.ToString(CultureInfo.InvariantCulture), new Vector2(area.Right - 20f, y), leads ? theme.Accent : theme.Text, TextAlign.Right, 0.66f);
         }
     }
 

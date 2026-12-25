@@ -38,16 +38,16 @@ public enum FallPace
 /// <summary>Size of the shared board in a quick duel.</summary>
 public enum BoardSize
 {
-    /// <summary>9 x 14.</summary>
+    /// <summary>9 x 12.</summary>
     Narrow,
 
-    /// <summary>12 x 14.</summary>
+    /// <summary>12 x 12.</summary>
     Standard,
 
-    /// <summary>14 x 14.</summary>
+    /// <summary>14 x 12.</summary>
     Wide,
 
-    /// <summary>12 x 10: short duels.</summary>
+    /// <summary>12 x 9: short duels.</summary>
     Low,
 }
 
@@ -92,17 +92,17 @@ public sealed class QuickDuelSettings
     {
         var rules = Pace switch
         {
-            FallPace.Relaxed => new DuelRules { StartSecondsPerRow = 0.9f, SpeedUpPerRound = 0.93f, StartLandingSeconds = 0.65f },
-            FallPace.Frantic => new DuelRules { StartSecondsPerRow = 0.4f, SpeedUpPerRound = 0.86f, StartLandingSeconds = 0.42f },
+            FallPace.Relaxed => new DuelRules { StartSecondsPerRow = 0.6f, SpeedUpPerRound = 0.91f, StartLandingSeconds = 0.65f },
+            FallPace.Frantic => new DuelRules { StartSecondsPerRow = 0.27f, SpeedUpPerRound = 0.82f, StartLandingSeconds = 0.42f },
             _ => new DuelRules(),
         };
 
         var (width, height) = Board switch
         {
-            BoardSize.Narrow => (9, 14),
-            BoardSize.Wide => (14, 14),
-            BoardSize.Low => (12, 10),
-            _ => (12, 14),
+            BoardSize.Narrow => (9, 12),
+            BoardSize.Wide => (14, 12),
+            BoardSize.Low => (12, 9),
+            _ => (12, 12),
         };
 
         return rules with

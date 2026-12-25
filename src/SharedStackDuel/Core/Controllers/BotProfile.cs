@@ -1,5 +1,18 @@
 namespace SharedStackDuel.Core.Controllers;
 
+/// <summary>How a bot ends its turn once the piece is above its place.</summary>
+public enum FinishStyle
+{
+    /// <summary>Waits for gravity. No career rival does it: this one stands for people who never press "drop".</summary>
+    Wait,
+
+    /// <summary>Speeds up the fall, which a rival can watch.</summary>
+    Hurry,
+
+    /// <summary>Drops the piece at once.</summary>
+    Drop,
+}
+
 /// <summary>
 /// The personality of a computer rival, as numbers. It never cheats: it sees the same preview,
 /// presses the same "buttons" and falls at the same speed as a human.
@@ -12,21 +25,27 @@ namespace SharedStackDuel.Core.Controllers;
 /// How much it cares about hurting the next player, from 0 (just builds) to 1 (would leave a
 /// terrible stack if the rival suffers more).
 /// </param>
-/// <param name="Drops">True to drop the piece at once when it is in place, false to only speed up its fall, which a rival can watch.</param>
+/// <param name="Finish">What it does once the piece is in place.</param>
 public sealed record BotProfile(
     float ReactionSeconds,
     float StepSeconds,
     float Sloppiness,
     float SlipChance,
     float Malice,
-    bool Drops)
+    FinishStyle Finish)
 {
     /// <summary>A beginner: slow and careless.</summary>
-    public static BotProfile Easy { get; } = new(0.8f, 0.2f, 7f, 0.12f, 0f, false);
+    public static BotProfile Easy { get; } = new(0.8f, 0.2f, 7f, 0.12f, 0f, FinishStyle.Hurry);
+
+    /// <summary>
+    /// The beginner again, but letting every piece fall by itself. Bots that always drop made
+    /// duels look much shorter than they were for people, so lengths are measured with this one.
+    /// </summary>
+    public static BotProfile Patient { get; } = Easy with { Finish = FinishStyle.Wait };
 
     /// <summary>A decent player.</summary>
-    public static BotProfile Medium { get; } = new(0.5f, 0.13f, 3f, 0.06f, 0.3f, true);
+    public static BotProfile Medium { get; } = new(0.5f, 0.13f, 3f, 0.06f, 0.3f, FinishStyle.Drop);
 
     /// <summary>A strong player who also plays against you, not only with the stack.</summary>
-    public static BotProfile Hard { get; } = new(0.28f, 0.08f, 0.8f, 0.02f, 0.7f, true);
+    public static BotProfile Hard { get; } = new(0.28f, 0.08f, 0.8f, 0.02f, 0.7f, FinishStyle.Drop);
 }

@@ -20,8 +20,11 @@ public sealed class DuelBot : IDuelController
     /// <summary>Placements good enough to study the rival's answer; the others are not worth the time.</summary>
     private const int StudiedPlacements = 8;
 
-    /// <summary>Grade for each row cleared, so completing rows wins ties.</summary>
-    private const float LineGrade = 1.5f;
+    /// <summary>Grade per point: 100 points are worth a bit less than a hole in the stack.</summary>
+    private const float PointGrade = 0.02f;
+
+    /// <summary>Grade of ending the duel with a lead that the bonus cannot beat.</summary>
+    private const float Victory = 10000f;
 
     /// <summary>Added to placements the bot has no time to reach: worse than any stack, better than losing for sure.</summary>
     private const float OutOfReach = -4000f;
@@ -83,24 +86,25 @@ public sealed class DuelBot : IDuelController
             }
         }
 
-        if (_profile.Drops)
+        if (_profile.Finish == FinishStyle.Drop)
         {
             return new DuelCommand(Drop: true);
         }
 
         // From here on it only holds "faster": no more waiting between frames.
         _wait = 0f;
-        return new DuelCommand(FallFaster: true);
+        return new DuelCommand(FallFaster: _profile.Finish == FinishStyle.Hurry);
     }
 
     /// <summary>Every straight drop of a shape, graded by the stack it leaves (without mistakes).</summary>
     /// <param name="board">The current stack.</param>
     /// <param name="shape">The shape to place.</param>
-    public static IReadOnlyList<Placement> GradePlacements(Board board, PieceShape shape)
+    /// <param name="overTheTop">Grade of landing above the top: a defeat, unless the player leads by a lot.</param>
+    public static IReadOnlyList<Placement> GradePlacements(Board board, PieceShape shape, float overTheTop = StackEvaluator.Defeat)
     {
         var placements = new List<Placement>();
         ForEachDrop(board, shape, (rotation, x, after, lines, inside) =>
-            placements.Add(new Placement(rotation, x, inside ? StackEvaluator.Grade(after) + lines * LineGrade : StackEvaluator.Defeat)));
+            placements.Add(new Placement(rotation, x, inside ? StackEvaluator.Grade(after) + PlayerStats.PointsFor(lines) * PointGrade : overTheTop)));
         return placements;
     }
 
@@ -126,7 +130,7 @@ public sealed class DuelBot : IDuelController
 
     private Placement Choose(IDuelView duel, PieceShape shape)
     {
-        var graded = GradePlacements(duel.Board, shape);
+        var graded = GradePlacements(duel.Board, shape, OverTheTopGrade(duel, duel.Turn));
         var placements = new List<Placement>();
         foreach (var placement in graded)
         {
@@ -157,7 +161,7 @@ public sealed class DuelBot : IDuelController
                 break;
             }
 
-            var grade = placement.Grade - _profile.Malice * BestAnswer(duel.Board, shape, placement, rivalShape);
+            var grade = placement.Grade - _profile.Malice * BestAnswer(duel.Board, shape, placement, rivalShape, OverTheTopGrade(duel, duel.Turn.Opponent()));
             if (grade > bestGrade)
             {
                 bestGrade = grade;
@@ -200,15 +204,19 @@ public sealed class DuelBot : IDuelController
         }
     }
 
+    /// <summary>Going over the top gives the other rival a bonus; with a larger lead than that, it still wins.</summary>
+    private static float OverTheTopGrade(IDuelView duel, Side side) =>
+        duel.StatsOf(side).Score > duel.StatsOf(side.Opponent()).Score + duel.Rules.SurvivorBonus ? Victory : StackEvaluator.Defeat;
+
     /// <summary>The best grade the rival can reach after a placement. Low is good news for the bot.</summary>
-    private static float BestAnswer(Board board, PieceShape shape, Placement placement, PieceShape rivalShape)
+    private static float BestAnswer(Board board, PieceShape shape, Placement placement, PieceShape rivalShape, float overTheTop)
     {
         var after = board.Clone();
         after.Place(after.Dropped(Above(shape, placement.Rotation, placement.X)), BlockOwner.Rubble);
         after.ClearFullRows();
 
         var best = StackEvaluator.Defeat;
-        foreach (var answer in GradePlacements(after, rivalShape))
+        foreach (var answer in GradePlacements(after, rivalShape, overTheTop))
         {
             best = MathF.Max(best, answer.Grade);
         }

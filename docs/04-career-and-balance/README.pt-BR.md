@@ -16,12 +16,12 @@ Oito rivais, cada um uma entrada de dados, ajustados com números em vez de palp
 
 | # | Rival | O que muda | O que ensina |
 |---|---|---|---|
-| 1 | Pip, o aprendiz | Tabuleiro 10 x 11, peças de 2 e 3 blocos, lento | A vez e a pilha compartilhada |
-| 2 | Marla, a pedreira | Tabuleiro 12 x 14, peças de 3 e 4 blocos | O duelo de verdade |
-| 3 | Dusty, o sucateiro | Quatro fileiras de entulho no começo | Cavar ou construir por cima |
+| 1 | Pip, o aprendiz | Tabuleiro 8 x 9, peças de 2 e 3 blocos | A vez e a pilha compartilhada |
+| 2 | Marla, a pedreira | Tabuleiro 12 x 12, peças de 3 e 4 blocos | O duelo de verdade |
+| 3 | Dusty, o sucateiro | Três fileiras de entulho no começo | Cavar ou construir por cima |
 | 4 | Vera, a arquiteta | Nove colunas, sem guia de queda | Ler o tabuleiro |
-| 5 | Bruno, o trator | Começa rápido e acelera 13% por rodada | Decidir depressa |
-| 6 | Nyx, a guarda noturna | Cinco fileiras de entulho, peças escondidas | Jogar sem plano |
+| 5 | Bruno, o trator | Começa rápido e acelera 16% por rodada | Decidir depressa |
+| 6 | Nyx, a guarda noturna | Quatro fileiras de entulho, peças escondidas | Jogar sem plano |
 | 7 | Otto, o inventor | Três formas de cinco blocos | Conviver com pilhas feias |
 | 8 | Keystone, a campeã | O chão sobe a cada três rodadas | Tudo junto, contra alguém que joga contra você |
 
@@ -30,10 +30,10 @@ No código, um rival é uma entrada em `OpponentCatalog`:
 ```csharp
 new(
     OpponentId.Dusty,
-    new DuelRules { StartSecondsPerRow = 0.75f, SpeedUpPerRound = 0.92f, StartingRubbleRows = 4 },
-    new BotProfile(1f, 0.28f, 8f, 0.14f, 0.1f, false),
-    LinesForStar: 3,
-    RoundsForStar: 18),
+    new DuelRules { StartSecondsPerRow = 0.49f, SpeedUpPerRound = 0.9f, StartingRubbleRows = 3 },
+    new BotProfile(1.3f, 0.38f, 8f, 0.14f, 0.1f, FinishStyle.Hurry),
+    LinesForStar: 2,
+    RoundsForStar: 13),
 ```
 
 O chão que sobe nunca decide um duelo: ele fica parado quando a linha do topo está ocupada. Só
@@ -43,7 +43,7 @@ uma peça posicionada por um jogador pode encerrar.
 
 | Estrela | Como | Por quê |
 |---|---|---|
-| Sobrevivente | Vencer | Abre o próximo rival |
+| Vencedor | Vencer | Abre o próximo rival |
 | Construtor | Vencer e eliminar algumas linhas | Pede que você ajude a pilha, o que também ajuda o rival |
 | Rápido | Vencer até certa rodada | Pede que você seja malvado |
 
@@ -55,31 +55,29 @@ as estrelas se somam: `CareerProgress` lembra de cada uma.
 `BalanceSimulator` joga duelos entre um bot que representa o humano e o rival. São 300 duelos por
 célula, alternando quem começa. Parcela de duelos **vencidos pelo jogador**:
 
-| Rival | Jogador fraco | Jogador médio | Jogador forte | Rodadas* | Tempo* |
-|---|---|---|---|---|---|
-| Pip | 86% | 96% | 98% | 23 | 2:01 |
-| Marla | 62% | 91% | 99% | 18 | 1:24 |
-| Dusty | 60% | 84% | 98% | 18 | 1:11 |
-| Vera | 45% | 59% | 90% | 18 | 0:52 |
-| Bruno | 48% | 47% | 74% | 15 | 0:43 |
-| Nyx | 40% | 50% | 57% | 24 | 1:08 |
-| Otto | 19% | 29% | 60% | 18 | 0:43 |
-| Keystone | 7% | 27% | 50% | 15 | 0:35 |
+| Rival | Jogador fraco | Jogador médio | Jogador forte | Rodadas* | Tempo* | Tempo, esperando** |
+|---|---|---|---|---|---|---|
+| Pip | 76% | 96% | 99% | 12 | 0:52 | 1:25 |
+| Marla | 65% | 88% | 99% | 12 | 0:53 | 1:26 |
+| Dusty | 52% | 88% | 97% | 12 | 0:50 | 1:15 |
+| Vera | 55% | 64% | 92% | 12 | 0:35 | 0:59 |
+| Bruno | 52% | 49% | 75% | 11 | 0:29 | 0:41 |
+| Nyx | 43% | 52% | 61% | 16 | 0:43 | 1:00 |
+| Otto | 33% | 35% | 84% | 13 | 0:31 | 0:54 |
+| Keystone | 15% | 23% | 60% | 11 | 0:25 | 0:44 |
 
-\* Média com o jogador médio.
+\* Média com o jogador médio, que solta toda peça.
+\** Média com um jogador fraco que nunca solta a peça (`BotProfile.Patient`).
 
 Como ler:
 
-- Um jogador fraco vence quase nove em cada dez duelos contra Pip e quase nenhum contra Keystone,
-  caindo na maior parte do caminho.
-- Mesmo um bot forte só vence cerca de metade dos duelos contra a campeã: ela é difícil, não
-  injusta.
-- **Quem começa não importa:** quem começou venceu entre 44% e 53% dos duelos, o que é acaso com
-  essa quantidade. Nas partidas longas o começo se alterna mesmo assim, para também *parecer*
-  justo.
+- Um jogador fraco vence 76% dos duelos contra Pip e 15% contra Keystone.
+- Um jogador forte vence 60% contra a campeã: ela é difícil, não injusta.
+- **Quem começa não importa:** quem começou venceu entre 44% e 54% dos duelos, perto de cara ou
+  coroa. Nas partidas longas o começo se alterna mesmo assim, para também *parecer* justo.
 - **Todo duelo terminou.** Os tempos de queda e de pouso encolhem até ninguém mais acompanhar.
-- Nyx é quem menos separa os jogadores. Com as peças escondidas, ninguém consegue planejar um
-  problema para o rival, então o duelo é de nervos.
+- Alguns vencedores passaram do topo eles mesmos, com vantagem maior que o bônus: 21% dos duelos
+  do jogador médio contra Pip, e de 0% a 8% contra os outros.
 
 Bots não são pessoas. A tabela mostra a *forma* da curva e encontra desastres; saber se um rival é
 divertido exige jogar.
@@ -92,18 +90,15 @@ dois, e o cuidadoso herda a bagunça. A habilidade só aparecia nas últimas vez
 não tinham tempo de se mover. Subir o ponto de partida para quatro linhas acima do topo resolveu
 ([capítulo 2](../02-the-duel/README.pt-BR.md#quatro-linhas-livres-acima-do-topo)).
 
-**Mãos e cabeça pesam mais ou menos o mesmo.** Contra Marla, o jogador médio vence 91%. Mudando
-uma coisa nela por vez (300 duelos cada):
+**As mãos pesam mais que a cabeça.** Mudando uma coisa em Marla por vez (300 duelos cada):
 
 | Mudança em Marla | O jogador médio vence |
 |---|---|
-| Nenhuma | 91% |
-| Sem erros (`Sloppiness` e `SlipChance` em 0) | 69% |
-| O dobro de erros | 95% |
-| Metade do tempo de reação e de passo | 77% |
-| 50% a mais de tempo de reação e de passo | 95% |
-
-Piorar um rival fácil muda pouco. Melhorá-lo é o que move os números.
+| Nenhuma | 88% |
+| Sem erros (`Sloppiness` e `SlipChance` em 0) | 88% |
+| O dobro de erros | 90% |
+| Metade do tempo de reação e de passo | 79% |
+| 50% a mais de tempo de reação e de passo | 94% |
 
 **Só velocidade transforma o fim em sorte.** A primeira versão do jogo demorava demais. Dobrar o
 ganho de velocidade por rodada era a resposta óbvia, e encurtou os duelos, mas as peças ficavam
@@ -117,8 +112,14 @@ jogador fraco, 200 duelos cada:
 | Ganho dobrado (8%), 18 linhas | 1:59 | 45% |
 | Ganho dobrado (8%), 14 linhas | 1:37 | 58% |
 
-O jogo usa a última, com mãos um pouco mais lentas para Marla. Para encurtar um duelo, aproxime o
-fim antes de acelerar o caminho.
+Para encurtar um duelo, aproxime o fim antes de acelerar o caminho.
+
+**Meça o jogador que você tem, não o que imagina.** Essa versão ainda pareceu interminável para a
+primeira pessoa que jogou. Os bots sempre soltavam as peças, e as pessoas muitas vezes as deixam
+cair. Um bot que espera (`BotProfile.Patient`) mostrou a verdade: o primeiro duelo levava quase
+quatro minutos, não dois e meio. A resposta foi um *começo* mais rápido, porque as primeiras rodadas
+são as mais longas, e tabuleiros ainda mais baixos. `BalanceTests` agora mede o primeiro duelo com o
+bot que espera.
 
 ## Modo de debug
 

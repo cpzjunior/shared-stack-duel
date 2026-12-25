@@ -308,7 +308,7 @@ public class JsonFileStoreTests : IDisposable
     {
         var store = new JsonFileStore<CareerProgress>(FilePath("career.json"), career => career.Sanitize());
         var career = new CareerProgress();
-        career.Record(OpponentId.Pip, new DuelResult(Side.One, 10, 60f, new PlayerStats(10, 9, 1500), new PlayerStats()));
+        career.Record(OpponentId.Pip, new DuelResult(Side.One, Side.One, 0, 10, 60f, new PlayerStats(10, 9, 1500), new PlayerStats()));
         store.Save(career);
 
         var loaded = store.Load();

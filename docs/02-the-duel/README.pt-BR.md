@@ -8,7 +8,7 @@ Como funciona uma vez, do relógio ao jogador do computador. As regras estão em
 
 <table>
 <tr>
-<td align="center"><img src="../media/images/duel.png" alt="Um duelo na rodada 8"><br><sub>Um duelo na rodada 8: blocos azuis são seus, laranjas do rival, cinzas são entulho</sub></td>
+<td align="center"><img src="../media/images/duel.png" alt="Um duelo na rodada 6"><br><sub>Um duelo na rodada 6: blocos azuis são seus, laranjas do rival, cinzas são entulho</sub></td>
 </tr>
 </table>
 
@@ -52,16 +52,16 @@ while (_fallTime >= secondsPerRow) { /* uma linha para baixo */ }
 alguns quadros, e cada uma precisa da própria checagem de colisão.
 
 O tempo por linha encolhe a cada rodada: `início x fator^(rodada - 1)`, com um limite. Com as
-regras padrão (0,7 s, 0,9):
+regras padrão (0,45 s, 0,87):
 
 | Rodada | Segundos por linha | Velocidade na tela |
 |---|---|---|
-| 1 | 0,70 | x1,0 |
-| 5 | 0,46 | x1,5 |
-| 10 | 0,27 | x2,6 |
-| 20 | 0,09 | x7,4 |
+| 1 | 0,45 | x1,0 |
+| 5 | 0,26 | x1,7 |
+| 10 | 0,13 | x3,5 |
+| 15 | 0,06 | x7,0 |
 
-A multiplicação parece uniforme: cada rodada é 10% mais curta que a anterior. Uma subtração seria
+A multiplicação parece uniforme: cada rodada é 13% mais curta que a anterior. Uma subtração seria
 invisível no começo e brutal no fim.
 
 ## Quatro linhas livres acima do topo
@@ -76,8 +76,22 @@ Com quatro linhas livres, há tempo de contornar a torre. O mesmo bot fraco foi 
 habilidade voltou a decidir. O teste
 `There_is_time_to_steer_around_a_tower_that_reaches_the_top` protege isso.
 
-Isso também resume a regra de derrota em uma frase: *perde a peça que pousa com qualquer bloco
-acima do topo*. Não há uma regra separada para "a peça nova não cabe".
+Isso também resume o fim em uma frase: *o duelo acaba quando uma peça pousa com qualquer bloco acima
+do topo*. Não há uma regra separada para "a peça nova não cabe".
+
+## Quem vence
+
+Na primeira versão, quem passava do topo perdia, qualquer que fosse o placar. Alguém bem na frente
+podia perder tudo com uma peça, e os pontos não valiam nada. Agora `Duel.End` faz duas coisas:
+
+1. Quem **sobrevive** ganha o `SurvivorBonus`: 300 pontos, mais do que eliminar duas linhas de uma
+   vez.
+2. Vence a **maior pontuação**. No empate, vence quem sobreviveu.
+
+Sobreviver ainda decide a maioria dos duelos, mas eliminar linhas virou um investimento: com mais de
+300 pontos de vantagem, você pode se dar ao luxo de cair. Isso também permite cair *de propósito*. É
+um jeito legítimo de fechar um duelo ganho, e o bônus é o ajuste: um valor maior torna isso mais
+raro.
 
 ## Girar perto da parede
 
@@ -138,5 +152,8 @@ Um adversário que nunca erra não tem graça, então `BotProfile` tem dois tipo
   da velocidade, como acontece com as pessoas.
 
 Posições que perdem o duelo não recebem ruído: até um jogador desatento vê essa chegando.
+
+O bot também conhece o placar. Linhas valem um pouco nas notas dele, e, com uma vantagem maior que
+o bônus de sobrevivente, passar do topo vira a melhor jogada. Você pode fazer o mesmo.
 
 Anterior: [1. Arquitetura](../01-architecture/README.pt-BR.md) · Próximo: [3. Receitas](../03-how-to/README.pt-BR.md)

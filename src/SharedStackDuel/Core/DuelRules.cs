@@ -13,16 +13,16 @@ public sealed record DuelRules
     public int BoardWidth { get; init; } = 12;
 
     /// <summary>Rows of the board.</summary>
-    public int BoardHeight { get; init; } = 14;
+    public int BoardHeight { get; init; } = 12;
 
     /// <summary>Shapes that fall.</summary>
     public PieceSetId Pieces { get; init; } = PieceSetId.Standard;
 
     /// <summary>Seconds a piece takes to fall one row in the first round.</summary>
-    public float StartSecondsPerRow { get; init; } = 0.7f;
+    public float StartSecondsPerRow { get; init; } = 0.45f;
 
-    /// <summary>Each round multiplies the fall time by this: 0.9 is 10% less time per round.</summary>
-    public float SpeedUpPerRound { get; init; } = 0.9f;
+    /// <summary>Each round multiplies the fall time by this: 0.87 is 13% less time per round.</summary>
+    public float SpeedUpPerRound { get; init; } = 0.87f;
 
     /// <summary>The fall time never goes below this.</summary>
     public float MinSecondsPerRow { get; init; } = 0.03f;
@@ -44,6 +44,9 @@ public sealed record DuelRules
 
     /// <summary>Every this many rounds, a row of rubble pushes the stack up (0 = never).</summary>
     public int FloorRisesEveryRounds { get; init; }
+
+    /// <summary>Points for the survivor when the rival lands above the top. The duel then goes to the higher score.</summary>
+    public int SurvivorBonus { get; init; } = 300;
 
     /// <summary>True to show where the piece will land.</summary>
     public bool ShowLandingGuide { get; init; } = true;

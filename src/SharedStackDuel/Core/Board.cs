@@ -94,7 +94,7 @@ public sealed class Board
     /// <summary>Turns a piece into blocks. Blocks above the top edge are not stored.</summary>
     /// <param name="piece">The landed piece.</param>
     /// <param name="owner">Who placed it.</param>
-    /// <returns>False if part of the piece was above the top edge: the defeat condition.</returns>
+    /// <returns>False if part of the piece was above the top edge, which ends the duel.</returns>
     public bool Place(FallingPiece piece, BlockOwner owner)
     {
         var inside = true;

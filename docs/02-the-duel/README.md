@@ -8,7 +8,7 @@ How a turn works, from the clock to the computer player. The rules live in `Core
 
 <table>
 <tr>
-<td align="center"><img src="../media/images/duel.png" alt="A duel in round 8"><br><sub>A duel in round 8: blue blocks are yours, orange ones your rival's, gray is rubble</sub></td>
+<td align="center"><img src="../media/images/duel.png" alt="A duel in round 6"><br><sub>A duel in round 6: blue blocks are yours, orange ones your rival's, gray is rubble</sub></td>
 </tr>
 </table>
 
@@ -52,16 +52,16 @@ It is a loop because at top speed a piece falls one row every 0.03 s, almost two
 frames, and each one needs its own collision check.
 
 The time per row shrinks every round: `start x factor^(round - 1)`, with a limit. With the
-default rules (0.7 s, 0.9):
+default rules (0.45 s, 0.87):
 
 | Round | Seconds per row | Speed on screen |
 |---|---|---|
-| 1 | 0.70 | x1.0 |
-| 5 | 0.46 | x1.5 |
-| 10 | 0.27 | x2.6 |
-| 20 | 0.09 | x7.4 |
+| 1 | 0.45 | x1.0 |
+| 5 | 0.26 | x1.7 |
+| 10 | 0.13 | x3.5 |
+| 15 | 0.06 | x7.0 |
 
-A multiplication feels even: each round is 10% shorter than the one before. A subtraction would be
+A multiplication feels even: each round is 13% shorter than the one before. A subtraction would be
 invisible at first and brutal at the end.
 
 ## Four free rows above the top
@@ -76,8 +76,20 @@ With four free rows there is time to steer around the tower. The same weak bot w
 5%: skill decides again. `There_is_time_to_steer_around_a_tower_that_reaches_the_top` protects
 this.
 
-It also makes the defeat rule a single sentence: *a piece that lands with any block above the
-top loses*. There is no separate rule for "the new piece does not fit".
+It also makes the end a single sentence: *the duel ends when a piece lands with any block above the
+top*. There is no separate rule for "the new piece does not fit".
+
+## Who wins
+
+In the first version, whoever went over the top lost, whatever the score. A player far ahead could
+lose everything with one piece, and points meant nothing. Now `Duel.End` does two things:
+
+1. The **survivor** gets `SurvivorBonus`: 300 points, more than clearing two rows at once.
+2. The **higher score** wins. The survivor wins a tie.
+
+Surviving still decides most duels, but clearing rows is an investment: with more than 300 points
+of advantage you can afford to fall. That also means a leader may fall *on purpose*. It is a
+legitimate way to close a won duel, and the bonus is the knob: a higher one makes it rarer.
 
 ## Turning next to a wall
 
@@ -137,5 +149,8 @@ An opponent that never errs is no fun, so `BotProfile` has two kinds of human er
   speed, as happens to people.
 
 Losing placements get no noise: even a careless player sees that one coming.
+
+The bot also knows the score. Rows are worth a little in its grades, and with a lead larger than
+the survivor bonus, going over the top becomes its best move. You can do the same.
 
 Previous: [1. Architecture](../01-architecture/README.md) · Next: [3. How-to recipes](../03-how-to/README.md)

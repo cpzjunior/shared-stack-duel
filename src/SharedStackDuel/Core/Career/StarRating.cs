@@ -1,9 +1,9 @@
 namespace SharedStackDuel.Core.Career;
 
-/// <summary>The three stars of a career duel. Without a win there are none: survival comes first.</summary>
+/// <summary>The three stars of a career duel. Without a win there are none.</summary>
 /// <param name="Win">The duel was won.</param>
 /// <param name="Builder">Enough rows were cleared.</param>
-/// <param name="Quick">The rival fell early.</param>
+/// <param name="Quick">The win came early.</param>
 public readonly record struct StarRating(bool Win, bool Builder, bool Quick)
 {
     /// <summary>How many stars were earned.</summary>

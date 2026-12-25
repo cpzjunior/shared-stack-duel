@@ -36,6 +36,12 @@ public sealed record DuelSetup(DuelRules Rules, DuelMatch Match, BotProfile? Riv
         Match = new DuelMatch(Match.BestOf, Opponent is null ? Match.FirstStarter.Opponent() : Side.One),
     };
 
+    /// <summary>Who went over the top and who got the bonus: the reason behind the final score.</summary>
+    /// <param name="result">How the duel ended.</param>
+    /// <param name="text">Translations.</param>
+    public string DescribeEnd(DuelResult result, Localizer text) =>
+        text.Format("duel.reason", NameOf(result.Survivor.Opponent(), text), result.Bonus, NameOf(result.Survivor, text));
+
     /// <summary>Name of a rival, translated.</summary>
     /// <param name="side">Which one.</param>
     /// <param name="text">Translations.</param>

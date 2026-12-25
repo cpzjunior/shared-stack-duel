@@ -21,7 +21,7 @@ public enum DuelPhase
     /// <summary>Completed rows flash before they disappear.</summary>
     Clearing,
 
-    /// <summary>Someone lost.</summary>
+    /// <summary>A piece landed above the top.</summary>
     Over,
 }
 
@@ -51,11 +51,16 @@ public interface IDuelView
 
     /// <summary>Upcoming pieces the players may see; the first one goes to the rival.</summary>
     IReadOnlyList<PieceKind> Preview { get; }
+
+    /// <summary>Numbers of a rival so far.</summary>
+    /// <param name="side">Which one.</param>
+    PlayerStats StatsOf(Side side);
 }
 
 /// <summary>
 /// The rules of the game: two rivals, one board, one piece per turn, faster every round. The
-/// rival whose piece lands above the top edge loses.
+/// duel ends when a piece lands above the top edge: the other rival gets a bonus, and the higher
+/// score wins.
 /// </summary>
 /// <remarks>
 /// The class advances with <see cref="Update"/> and announces what happens through events. It
@@ -82,7 +87,7 @@ public sealed class Duel : IDuelView
     public const float FastSecondsPerRow = 0.035f;
 
     /// <summary>The stack is dangerous when this many rows or fewer are free.</summary>
-    public const int DangerRows = 5;
+    public const int DangerRows = 4;
 
     /// <summary>
     /// Where a turning piece may slide when it does not fit: in place, then one or two columns
@@ -171,8 +176,7 @@ public sealed class Duel : IDuelView
     /// <summary>Final numbers, once the duel is over.</summary>
     public DuelResult? Result { get; private set; }
 
-    /// <summary>Numbers of a rival so far.</summary>
-    /// <param name="side">Which one.</param>
+    /// <inheritdoc />
     public PlayerStats StatsOf(Side side) => _stats[(int)side];
 
     /// <summary>Advances the duel.</summary>
@@ -219,7 +223,7 @@ public sealed class Duel : IDuelView
     {
         if (Phase != DuelPhase.Over)
         {
-            End(winner);
+            End(winner, winner);
         }
     }
 
@@ -377,7 +381,7 @@ public sealed class Duel : IDuelView
 
         if (!inside)
         {
-            // Even if it completes a row: the rule is "above the top, you lose", with no small print.
+            // Even if it completes a row: the rule is "above the top, the duel ends", with no small print.
             End(Turn.Opponent());
             return;
         }
@@ -430,11 +434,18 @@ public sealed class Duel : IDuelView
         }
     }
 
-    private void End(Side winner)
+    /// <summary>
+    /// Pays the survivor and compares the scores. A leader can go over the top and still win,
+    /// but only with an advantage larger than the bonus.
+    /// </summary>
+    private void End(Side survivor, Side? forcedWinner = null)
     {
         Phase = DuelPhase.Over;
         Piece = null;
-        Result = new DuelResult(winner, Round, ElapsedSeconds, _stats[0], _stats[1]);
+        var loser = survivor.Opponent();
+        _stats[(int)survivor] = StatsOf(survivor).WithBonus(Rules.SurvivorBonus);
+        var winner = forcedWinner ?? (StatsOf(loser).Score > StatsOf(survivor).Score ? loser : survivor);
+        Result = new DuelResult(winner, survivor, Rules.SurvivorBonus, Round, ElapsedSeconds, _stats[0], _stats[1]);
         _events.Publish(new DuelEnded(Result));
     }
 }

@@ -198,13 +198,14 @@ public sealed class DuelScene : Scene
         if (_duel.Result is { } result)
         {
             // A dark strip keeps the message readable on every theme, the light one included.
-            renderer.FillRect(0f, 320f, 1280f, 110f, Color.Black * 0.72f);
+            renderer.FillRect(0f, 320f, 1280f, 145f, Color.Black * 0.72f);
             var (key, color) = _setup.AgainstHuman
                 ? ("duel.sideWins", BlockArt.ColorOf(theme, result.Winner.ToBlock()))
                 : result.Winner == Side.One ? ("duel.youWin", theme.Good) : ("duel.youLose", theme.Bad);
             var message = Text.Format(key, _setup.NameOf(result.Winner, Text));
             var width = renderer.MeasureWidth(renderer.TitleFont, message);
             renderer.DrawTextCentered(renderer.TitleFont, message, new Vector2(640f, 375f), color, MathF.Min(1f, 1200f / width));
+            ScreenDrawing.DrawFitted(renderer, _setup.DescribeEnd(result, Text), new Vector2(640f, 422f), 1220f, Color.White, 0.7f);
         }
     }
 

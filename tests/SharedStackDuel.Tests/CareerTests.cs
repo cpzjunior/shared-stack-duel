@@ -14,7 +14,7 @@ namespace SharedStackDuel.Tests;
 public class CareerTests
 {
     private static DuelResult Result(Side winner, int rounds = 99, int lines = 0, int score = 0) =>
-        new(winner, rounds, 60f, new PlayerStats(20, lines, score), new PlayerStats());
+        new(winner, winner, 0, rounds, 60f, new PlayerStats(20, lines, score), new PlayerStats());
 
     [Fact]
     public void The_catalog_follows_the_enum()
@@ -147,6 +147,14 @@ public class BalanceTests
         var report = BalanceSimulator.Measure(OpponentCatalog.Get(OpponentId.Pip), BotProfile.Easy, Duels);
 
         Assert.True(report.WinRate >= 0.75f, $"A weak player wins {report.WinRate:P0}.");
+    }
+
+    [Fact]
+    public void The_first_duel_is_short_even_without_dropping_pieces()
+    {
+        var report = BalanceSimulator.Measure(OpponentCatalog.Get(OpponentId.Pip), BotProfile.Patient, Duels);
+
+        Assert.True(report.AverageSeconds < 100f, $"It takes {report.AverageSeconds:F0} seconds.");
     }
 
     [Fact]
