@@ -12,6 +12,16 @@ Oito rivais, cada um uma entrada de dados, ajustados com números em vez de palp
 </tr>
 </table>
 
+Os três primeiros rivais em vídeo (clique em uma imagem para abrir):
+
+<table>
+<tr>
+<td align="center"><a href="../media/videos/video-20261224-235429.mp4"><img src="../media/images/video-pip.png" alt="Vídeo: um duelo contra Pip"></a><br><sub>▶ Um duelo contra Pip (1:24)</sub></td>
+<td align="center"><a href="../media/videos/video-20261224-235559.mp4"><img src="../media/images/video-marla.png" alt="Vídeo: um duelo contra Marla"></a><br><sub>▶ Um duelo contra Marla (1:19)</sub></td>
+<td align="center"><a href="../media/videos/video-20261224-235724.mp4"><img src="../media/images/video-dusty.png" alt="Vídeo: um duelo contra Dusty"></a><br><sub>▶ Um duelo contra Dusty (1:06)</sub></td>
+</tr>
+</table>
+
 ## Uma ideia nova por rival
 
 | # | Rival | O que muda | O que ensina |

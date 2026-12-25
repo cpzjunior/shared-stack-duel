@@ -49,6 +49,18 @@ ele foi feito assim.
 </tr>
 </table>
 
+## Vídeos
+
+Clique em uma imagem para abrir o vídeo. Eles não têm som.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-235429.mp4"><img src="docs/media/images/video-pip.png" alt="Vídeo: um duelo contra Pip"></a><br><sub>▶ Um duelo contra Pip (1:24)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-235559.mp4"><img src="docs/media/images/video-marla.png" alt="Vídeo: um duelo contra Marla"></a><br><sub>▶ Um duelo contra Marla (1:19)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-235724.mp4"><img src="docs/media/images/video-dusty.png" alt="Vídeo: um duelo contra Dusty"></a><br><sub>▶ Um duelo contra Dusty (1:06)</sub></td>
+</tr>
+</table>
+
 ## Requisitos
 
 - [SDK do .NET 10](https://dotnet.microsoft.com/download)

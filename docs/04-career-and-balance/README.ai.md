@@ -23,4 +23,6 @@ On a shared stack careless play hurts both rivals, so skill only showed in the l
 
 Length history: doubling only the speed gain shortened duels but turned the end into luck; lowering the board as well kept skill in charge. Bots that always drop pieces still underestimated human duels, so `BotProfile.Patient` (never drops) is used to measure length: the first duel took almost 4 minutes with it before the start speed was raised and the boards lowered again. Simulations show the shape of the curve, not fun; a human playtest is still needed.
 
+Videos of the first three rivals, in `docs/media/videos/`: `video-20261224-235429.mp4` (Pip, 1:24), `video-20261224-235559.mp4` (Marla, 1:19), `video-20261224-235724.mp4` (Dusty, 1:06).
+
 Debug builds: F9 wins and F10 loses through the normal `DuelEnded` event, so stars and unlocks apply.

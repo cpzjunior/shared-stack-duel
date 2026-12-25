@@ -48,6 +48,18 @@ why it is built this way.
 </tr>
 </table>
 
+## Videos
+
+Click a picture to open the video. They have no sound.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-235429.mp4"><img src="docs/media/images/video-pip.png" alt="Video: a duel against Pip"></a><br><sub>▶ A duel against Pip (1:24)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-235559.mp4"><img src="docs/media/images/video-marla.png" alt="Video: a duel against Marla"></a><br><sub>▶ A duel against Marla (1:19)</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-235724.mp4"><img src="docs/media/images/video-dusty.png" alt="Video: a duel against Dusty"></a><br><sub>▶ A duel against Dusty (1:06)</sub></td>
+</tr>
+</table>
+
 ## Requirements
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)

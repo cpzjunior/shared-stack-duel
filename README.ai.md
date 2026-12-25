@@ -31,6 +31,7 @@ The game implements the concept "Shared Stack Duel: One Board, Two Rivals" from 
 * Debug builds enable F9 (win at once) and F10 (lose at once) during a duel.
 * F2 saves a PNG screenshot and F3 starts and stops an MP4 recording (needs ffmpeg on the PATH), in Debug and Release builds; see `docs/03-how-to`. Captures are 1280x720 and silent.
 * Media: screenshots in `docs/media/images/` (PNG, 1280x720, taken with F2 in a Debug build, English UI, scripted input and a prepared save file).
+* Videos: silent duels in `docs/media/videos/` (H.264 MP4, 1280x720, 60 fps, recorded with F3 in a Debug build, English UI): `video-20261224-235429.mp4` (Pip, 1:24), `video-20261224-235559.mp4` (Marla, 1:19), `video-20261224-235724.mp4` (Dusty, 1:06). The READMEs link to them through one frame of each, `docs/media/images/video-{pip,marla,dusty}.png`.
 * Saves: `settings.json` and `career.json` in the user's application data folder (`SharedStackDuel`), loaded with `JsonFileStore<T>` and sanitized on load.
 * Code, comments and XML documentation are written in English. Human documentation exists in en and pt-BR, plus `README.ai.md` files for agents.
 * Releases: `scripts/publish.ps1` (PowerShell 7) checks that the csproj `<Version>` matches `GameInfo.Version`, runs the tests and writes self-contained zips per runtime to `artifacts/release/<version>/`.

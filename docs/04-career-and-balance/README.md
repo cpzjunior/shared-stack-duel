@@ -12,6 +12,16 @@ Eight rivals, each one a line of data, tuned with numbers instead of guesses.
 </tr>
 </table>
 
+The first three rivals on video (click a picture to open it):
+
+<table>
+<tr>
+<td align="center"><a href="../media/videos/video-20261224-235429.mp4"><img src="../media/images/video-pip.png" alt="Video: a duel against Pip"></a><br><sub>▶ A duel against Pip (1:24)</sub></td>
+<td align="center"><a href="../media/videos/video-20261224-235559.mp4"><img src="../media/images/video-marla.png" alt="Video: a duel against Marla"></a><br><sub>▶ A duel against Marla (1:19)</sub></td>
+<td align="center"><a href="../media/videos/video-20261224-235724.mp4"><img src="../media/images/video-dusty.png" alt="Video: a duel against Dusty"></a><br><sub>▶ A duel against Dusty (1:06)</sub></td>
+</tr>
+</table>
+
 ## One new idea per rival
 
 | # | Rival | What changes | What it teaches |
