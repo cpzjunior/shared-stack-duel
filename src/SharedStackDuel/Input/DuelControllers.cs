@@ -34,6 +34,7 @@ public static class DuelControllerFactory
         {
             ControlScheme.Mouse => new MouseDuelController(input),
             ControlScheme.Gamepad => new GamePadDuelController(input, againstHuman ? GamePadOf(side, settings) : PlayerIndex.One),
+            ControlScheme.Touch => new TouchDuelController(input),
             _ => new KeyboardDuelController(input, KeySetOf(side, settings, againstHuman)),
         };
 
@@ -187,6 +188,35 @@ public sealed class GamePadDuelController : IDuelController
     private bool IsDown(Buttons first, Buttons second) => _input.IsDown(first, _player) || _input.IsDown(second, _player);
 }
 
+/// <summary>Gestures anywhere on the screen. The gestures themselves are in <see cref="PieceTouch"/>.</summary>
+public sealed class TouchDuelController : IDuelController
+{
+    private readonly InputState _input;
+    private readonly PieceTouch _touch = new();
+    private int _turnNumber;
+
+    /// <summary>Creates the controller.</summary>
+    /// <param name="input">Shared input snapshot.</param>
+    public TouchDuelController(InputState input)
+    {
+        _input = input;
+    }
+
+    /// <inheritdoc />
+    public DuelCommand GetCommand(IDuelView duel, float deltaSeconds)
+    {
+        if (duel.TurnNumber != _turnNumber)
+        {
+            // The finger that ended the last turn, or that of the other player, does not play this one.
+            _turnNumber = duel.TurnNumber;
+            _touch.Reset();
+        }
+
+        var width = duel.Piece?.Orientation.Width ?? 0;
+        return _touch.Read(_input.Touches, duel.Piece?.X, duel.Board.Width - width, deltaSeconds);
+    }
+}
+
 /// <summary>Helpers to describe a control scheme on screen.</summary>
 public static class ControlSchemes
 {
@@ -197,6 +227,7 @@ public static class ControlSchemes
         ControlScheme.Mouse => "control.mouse",
         ControlScheme.Gamepad => "control.gamepad",
         ControlScheme.Keyboard => "control.keyboard",
+        ControlScheme.Touch => "control.touch",
         _ => throw new ArgumentOutOfRangeException(nameof(scheme), scheme, "Unknown control scheme."),
     };
 

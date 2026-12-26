@@ -74,6 +74,13 @@ public sealed class OpponentScene : Scene
         }
 
         _menu.Draw(renderer);
+        if (Input.UsingTouch)
+        {
+            // Between the buttons of the menu, which are low on this screen.
+            ScreenDrawing.DrawFitted(renderer, Text.Get(HelpKey()), new Vector2(640f, 678f), TouchLayout.MenuRoom, theme.TextDim, 0.62f);
+            return;
+        }
+
         ScreenDrawing.DrawFooter(renderer, Text.Get(HelpKey()));
     }
 

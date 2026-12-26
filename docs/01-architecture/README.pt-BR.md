@@ -55,6 +55,7 @@ Tudo em `Core/` é C# puro. As setas só apontam **para dentro** do Core, nunca 
 | `UI/` | O `Menu` usado por todas as telas | Componentes de interface |
 | `Rendering/` | Primitivas, arte dos blocos e retratos, temas, captura | Infraestrutura (saída) |
 | `Input/` | Teclado, mouse e controle, e os controladores que os leem | Infraestrutura (entrada) |
+| `Platform/` | O que muda entre desktop, navegador e Android | MonoGame |
 | `Audio/`, `Audio/Music/` | Efeitos e música sintetizados no código | Infraestrutura |
 | `Localization/` | Traduções lidas de `Content/Lang/*.json` | Infraestrutura |
 | `Settings/` | Preferências, escolhas do duelo rápido, `JsonFileStore<T>` | Infraestrutura (persistência) |
@@ -70,6 +71,25 @@ linhas acima do topo têm número negativo. A tela é uma área virtual fixa de 
 à janela. `Rendering/BoardLayout.cs` é o único lugar que converte entre os dois, para desenhar e
 para o mouse. Um quadrado tem 30 pixels e todo tabuleiro fica sobre o mesmo chão, então um
 tabuleiro de outro tamanho não exige mais nenhuma mudança.
+
+## Um jogo, várias plataformas
+
+`Platform/IGamePlatform.cs` lista tudo o que muda entre os sistemas: onde ficam os saves, se o
+jogo pode fechar, se ele roda em uma janela, quais controles existem. As cenas fazem
+perguntas ("posso sair?") e nunca verificam em que sistema estão.
+
+| Projeto | Classe de plataforma | Saves | Fica de fora |
+|---|---|---|---|
+| `src/SharedStackDuel` | `DesktopPlatform` | Arquivos | — |
+| `src/SharedStackDuel.Web` | `WebPlatform` | `localStorage` do navegador | Capturas, "Sair" |
+| `src/SharedStackDuel.Android` | `AndroidPlatform` | Arquivos do aplicativo | Capturas, opções de janela |
+
+Os projetos web e Android incluem os arquivos do projeto de desktop, em vez de referenciar uma
+biblioteca, porque cada um compila com um pacote diferente do MonoGame.
+
+O toque entra no mesmo lugar dos outros dispositivos. `PieceTouch` transforma dedos em um `DuelCommand` e não
+sabe nada de tabuleiros: ele só recebe a coluna da peça e a última coluna onde ela cabe. Os limites de `Duel`
+valem para o dedo também, então um arraste rápido não é mais rápido que uma tecla segurada.
 
 ## O caminho de uma tecla
 
@@ -97,7 +117,7 @@ O computador segue o mesmo caminho a partir do passo 2. Ele não tem porta secre
 |---|---|---|
 | Máquina de estados | `DuelPhase`, `Scenes/SceneManager.cs` | Um estado por vez; transições explícitas |
 | Observer / barramento de eventos | `Core/Events/` | Quem publica não conhece quem ouve |
-| Strategy | `IDuelController`: teclado, mouse, controle, bot | Mesma interface, jogadores intercambiáveis |
+| Strategy | `IDuelController`: teclado, mouse, controle, toque, bot | Mesma interface, jogadores intercambiáveis |
 | Command | `DuelCommand` | O controlador diz o que quer; as regras decidem |
 | Valores imutáveis | `FallingPiece`, `DuelRules`, `BotProfile` | "Tente e fique com o antigo" dispensa desfazer |
 | Design orientado a dados | `PieceCatalog`, `OpponentCatalog` | Variantes novas são dados novos, não caminhos novos no código |

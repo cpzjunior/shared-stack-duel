@@ -55,6 +55,7 @@ Everything in `Core/` is plain C#. The arrows only point **into** Core, never ou
 | `UI/` | The `Menu` widget used by every screen | UI components |
 | `Rendering/` | Primitives, block and portrait art, themes, frame capture | Infrastructure (output) |
 | `Input/` | Keyboard, mouse and gamepad, and the controllers that read them | Infrastructure (input) |
+| `Platform/` | What changes between desktop, browser and Android | MonoGame |
 | `Audio/`, `Audio/Music/` | Effects and music synthesized in code | Infrastructure |
 | `Localization/` | Translations loaded from `Content/Lang/*.json` | Infrastructure |
 | `Settings/` | Preferences, quick duel choices, `JsonFileStore<T>` | Infrastructure (persistence) |
@@ -70,6 +71,25 @@ have a negative number. The screen is a fixed virtual area of 1280 x 720, scaled
 `Rendering/BoardLayout.cs` is the only place that converts between both, for drawing and for the
 mouse. A square is 30 pixels and every board stands on the same floor, so a board of another
 size needs no other change.
+
+## One game, several platforms
+
+`Platform/IGamePlatform.cs` lists everything that changes between systems: where the saves go,
+whether the game can quit, whether it runs in a window, which controls exist.
+Scenes ask it questions ("can I quit?") and never check which system they run on.
+
+| Project | Platform class | Saves | Left out |
+|---|---|---|---|
+| `src/SharedStackDuel` | `DesktopPlatform` | Files | — |
+| `src/SharedStackDuel.Web` | `WebPlatform` | The browser's `localStorage` | Captures, "Quit" |
+| `src/SharedStackDuel.Android` | `AndroidPlatform` | Files of the app | Captures, window options |
+
+The web and Android projects include the source files of the desktop project, instead of
+referencing a library, because each one compiles against a different MonoGame package.
+
+Touch enters at the same place as the other devices. `PieceTouch` turns fingers into a `DuelCommand` and
+knows nothing about boards: it only hears the column of the piece and the last column where it fits. The
+limits of `Duel` hold for a finger too, so a fast drag is not faster than a held key.
 
 ## The path of a key press
 
@@ -97,7 +117,7 @@ The computer follows the same path from step 2 on. It has no secret door.
 |---|---|---|
 | State machine | `DuelPhase`, `Scenes/SceneManager.cs` | One state at a time; transitions are explicit |
 | Observer / event bus | `Core/Events/` | Publishers don't know their listeners |
-| Strategy | `IDuelController`: keyboard, mouse, gamepad, bot | Same interface, interchangeable players |
+| Strategy | `IDuelController`: keyboard, mouse, gamepad, touch, bot | Same interface, interchangeable players |
 | Command | `DuelCommand` | Controllers say what they want; the rules decide |
 | Immutable values | `FallingPiece`, `DuelRules`, `BotProfile` | "Try it and keep the old one" needs no undo |
 | Data-driven design | `PieceCatalog`, `OpponentCatalog` | New variants are new data, not new code paths |

@@ -63,8 +63,16 @@ Clique em uma imagem para abrir o vídeo. Eles não têm som.
 
 ## Requisitos
 
-- [SDK do .NET 10](https://dotnet.microsoft.com/download)
-- Windows, Linux ou macOS (MonoGame DesktopGL)
+O jogo de desktop só precisa do [.NET 10 SDK](https://dotnet.microsoft.com/download). As outras
+versões são opcionais:
+
+| Versão | Projeto | MonoGame | O que instalar além do .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/SharedStackDuel` | DesktopGL 3.8.6.1 | Nada |
+| Navegador | `src/SharedStackDuel.Web` | WebGL2 3.8.7-preview.1 (uma prévia) | Workload `wasm-tools` |
+| Android 9 ou mais novo | `src/SharedStackDuel.Android` | Android 3.8.6.1 | Workload `android`, Android SDK e um JDK |
+
+Os comandos estão em [Gerar as versões de navegador e Android](docs/03-how-to/README.pt-BR.md#gerar-as-versões-de-navegador-e-android).
 
 ## Como rodar
 
@@ -78,20 +86,20 @@ gera as fontes.
 
 ## Como jogar
 
-| | Teclado, jogador 1 | Teclado, jogador 2 | Mouse | Controle |
-|---|---|---|---|---|
-| Mover | A, D | Esquerda, Direita | Mover o mouse | Direcional ou analógico esquerdo |
-| Girar | W (Q: ao contrário) | Cima (Ctrl direito: ao contrário) | Botão direito ou roda | A (B: ao contrário) |
-| Cair mais rápido | S | Baixo | Segurar o botão do meio | Baixo |
-| Soltar e encerrar a vez | Espaço | Enter | Botão esquerdo | X ou direcional para cima |
+| | Teclado, jogador 1 | Teclado, jogador 2 | Mouse | Controle | Toque |
+|---|---|---|---|---|---|
+| Mover | A, D | Esquerda, Direita | Mover o mouse | Direcional ou analógico esquerdo | Arraste em qualquer lugar |
+| Girar | W (Q: ao contrário) | Cima (Ctrl direito: ao contrário) | Botão direito ou roda | A (B: ao contrário) | Toque (metade esquerda da tela: ao contrário) |
+| Cair mais rápido | S | Baixo | Segurar o botão do meio | Baixo | Puxe para baixo e segure |
+| Soltar e encerrar a vez | Espaço | Enter | Botão esquerdo | X ou direcional para cima | Deslize rápido para baixo |
 
 Quando só uma pessoa usa o teclado, as duas metades funcionam. Como as vezes se alternam, duas
-pessoas também podem dividir um mouse ou um controle. Entre duas pessoas, que dividem a tela, as
+pessoas também podem dividir um mouse, um controle ou um celular. Entre duas pessoas, que dividem a tela, as
 próximas peças só aparecem na vez do dono.
 
 | | Tecla |
 |---|---|
-| Pausa | Esc, P ou Start |
+| Pausa | Esc, P ou Start; botão acima do tabuleiro em telas de toque |
 | Menus | Setas, Enter, Esc; mouse; direcional, A, B |
 | Tela cheia | F11 ou Alt+Enter |
 | Captura de tela | F2 |

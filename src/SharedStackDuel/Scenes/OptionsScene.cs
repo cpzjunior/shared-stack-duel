@@ -35,14 +35,14 @@ public sealed class OptionsScene : Scene
 
         _controlItem = new ChoiceItem<ControlScheme>(
             () => Text.Get("options.control"),
-            Enum.GetValues<ControlScheme>(),
+            services.Platform.ControlSchemes,
             () => settings.Control,
             scheme => Services.SetControl(Side.One, scheme),
             scheme => FormatScheme(Side.One, scheme));
 
         _controlTwoItem = new ChoiceItem<ControlScheme>(
             () => Text.Get("options.controlTwo"),
-            Enum.GetValues<ControlScheme>(),
+            services.Platform.ControlSchemes,
             () => settings.ControlTwo,
             scheme => Services.SetControl(Side.Two, scheme),
             scheme => FormatScheme(Side.Two, scheme));
@@ -54,7 +54,7 @@ public sealed class OptionsScene : Scene
             Services.SetVisualEffects,
             OnOffText);
 
-        _menu = new Menu { Top = 125f, Width = 960f, RowHeight = 47f, TextScale = 0.85f, OnBack = GoBack }
+        _menu = new Menu { Top = 125f, Width = services.Input.UsingTouch ? TouchLayout.MenuRoom : 960f, RowHeight = 47f, TextScale = services.Input.UsingTouch ? 0.77f : 0.85f, OnBack = GoBack }
             .Add(new ChoiceItem<Language>(
                 () => Text.Get("options.language"),
                 LanguageCatalog.All,
@@ -74,14 +74,19 @@ public sealed class OptionsScene : Scene
                 () => settings.SfxVolume,
                 value => Services.SetVolumes(settings.MasterVolume, settings.MusicVolume, value)))
             .Add(_controlItem)
-            .Add(_controlTwoItem)
-            .Add(new ChoiceItem<bool>(
+            .Add(_controlTwoItem);
+
+        if (services.Platform.HasWindow)
+        {
+            _menu.Add(new ChoiceItem<bool>(
                 () => Text.Get("options.display"),
                 OnOff,
                 () => settings.Fullscreen,
                 Services.SetFullscreen,
-                fullscreen => Text.Get(fullscreen ? "display.fullscreen" : "display.windowed")))
-            .Add(new ChoiceItem<ThemeId>(
+                fullscreen => Text.Get(fullscreen ? "display.fullscreen" : "display.windowed")));
+        }
+
+        _menu.Add(new ChoiceItem<ThemeId>(
                 () => Text.Get("options.theme"),
                 Enum.GetValues<ThemeId>(),
                 () => settings.Theme,
@@ -106,7 +111,7 @@ public sealed class OptionsScene : Scene
         _menu.Draw(renderer);
 
         ScreenDrawing.DrawFooter(renderer, ContextHelp(), 615f);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>Explains the highlighted row when it needs explaining; otherwise the controls.</summary>

@@ -15,6 +15,9 @@ public enum ControlScheme
 
     /// <summary>Left stick or D-pad.</summary>
     Gamepad,
+
+    /// <summary>Drag to move the piece, tap to turn it, flick down to drop it.</summary>
+    Touch,
 }
 
 /// <summary>Color scheme of the menus and the HUD. The actual colors live in <c>Rendering/Themes.cs</c>.</summary>

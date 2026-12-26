@@ -98,7 +98,7 @@ public sealed class ResultScene : Scene
 
         DrawNumbers(renderer);
         _menu.Draw(renderer);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"), 685f);
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"), 685f);
     }
 
     /// <summary>The rival's last words, the stars and the news.</summary>

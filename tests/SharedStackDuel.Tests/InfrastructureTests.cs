@@ -159,6 +159,10 @@ public class LocalizationTests
                 var rule = text.Get($"opponent.{id}.rule");
                 var intro = $"\"{text.Get($"opponent.{id}.intro")}\"";
 
+                var name = $"{(int)id + 1}. {text.Get($"opponent.{id}.name")}";
+                var room = CareerScene.TouchRowWidth - 2f * 24f - 12f - text.Get("career.locked").Length * UiCharacterWidth * CareerScene.TouchRowTextScale;
+                Assert.True(name.Length * UiCharacterWidth * CareerScene.TouchRowTextScale <= room, $"{language.Code}: the narrow row of {id} is too long.");
+
                 // Career panel: from 342 to the record line at 550.
                 AssertHeight(rule, CareerScene.PanelTextWidth, 0.64f, 208f, $"{language.Code} {id} career panel");
 
@@ -184,15 +188,15 @@ public class LocalizationTests
     [Fact]
     public void Menu_labels_do_not_touch_their_values_in_any_language()
     {
-        // Rows leave 24 pixels at each side, plus a gap; values gain "<  " and "  >".
+        // Rows leave 24 pixels at each side, plus a gap; values gain "<  " and "  >". With touch, menus are narrower and options smaller.
         foreach (var language in LanguageCatalog.All)
         {
             var text = LoadLocalizer(language.Code);
             var rows = new List<(string Label, string Value, float Room, float Scale)>();
-            rows.AddRange(Enum.GetValues<RivalKind>().Select(value => (text.Get("quick.rival"), text.Get($"rival.{value}"), 960f, 0.88f)));
-            rows.AddRange(Enum.GetValues<BoardSize>().Select(value => (text.Get("quick.board"), text.Get($"board.{value}"), 960f, 0.88f)));
-            rows.AddRange(Enum.GetValues<ThemeId>().Select(value => (text.Get("options.theme"), text.Get($"theme.{value}"), 960f, 0.85f)));
-            rows.Add((text.Get("options.controlTwo"), text.Format("control.disconnected", text.Get("control.gamepad")), 960f, 0.85f));
+            rows.AddRange(Enum.GetValues<RivalKind>().Select(value => (text.Get("quick.rival"), text.Get($"rival.{value}"), 860f, 0.88f)));
+            rows.AddRange(Enum.GetValues<BoardSize>().Select(value => (text.Get("quick.board"), text.Get($"board.{value}"), 860f, 0.88f)));
+            rows.AddRange(Enum.GetValues<ThemeId>().Select(value => (text.Get("options.theme"), text.Get($"theme.{value}"), 860f, 0.77f)));
+            rows.Add((text.Get("options.controlTwo"), text.Format("control.disconnected", text.Get("control.gamepad")), 860f, 0.77f));
             foreach (var (label, value, room, scale) in rows)
             {
                 Assert.True((label.Length + value.Length + 6) * UiCharacterWidth * scale <= room - 72f, $"{language.Code}: '{label}' + '{value}' is too long.");
@@ -224,8 +228,10 @@ public class JsonFileStoreTests : IDisposable
 
     private string FilePath(string name) => Path.Combine(_directory, name);
 
+    private FileSaves Storage() => new(new SaveFolder(_directory, IsTemporary: false));
+
     private JsonFileStore<GameSettings> SettingsStore() =>
-        new(FilePath("settings.json"), settings => settings.Sanitize(LanguageCatalog.Codes));
+        new(Storage(), "settings.json", settings => settings.Sanitize(LanguageCatalog.Codes));
 
     public void Dispose()
     {
@@ -306,7 +312,7 @@ public class JsonFileStoreTests : IDisposable
     [Fact]
     public void Career_round_trips()
     {
-        var store = new JsonFileStore<CareerProgress>(FilePath("career.json"), career => career.Sanitize());
+        var store = new JsonFileStore<CareerProgress>(Storage(), "career.json", career => career.Sanitize());
         var career = new CareerProgress();
         career.Record(OpponentId.Pip, new DuelResult(Side.One, Side.One, 0, 10, 60f, new PlayerStats(10, 9, 1500), new PlayerStats()));
         store.Save(career);
@@ -368,7 +374,7 @@ public class SaveFolderTests : IDisposable
     public void Without_any_place_saves_are_temporary_but_still_work()
     {
         var folder = SaveFolder.Choose(new[] { () => string.Empty }, Place("temporary"));
-        var store = new JsonFileStore<GameSettings>(folder.PathOf("settings.json"));
+        var store = new JsonFileStore<GameSettings>(new FileSaves(folder), "settings.json");
 
         store.Save(new GameSettings { MusicVolume = 10 });
 

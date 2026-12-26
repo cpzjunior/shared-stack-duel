@@ -27,7 +27,7 @@ public sealed class QuickDuelScene : Scene
     {
         _back = back;
         var quick = services.Settings.QuickDuel;
-        _menu = new Menu { Top = 130f, Width = 960f, RowHeight = 51f, TextScale = 0.88f, OnBack = GoBack }
+        _menu = new Menu { Top = 130f, Width = services.Input.UsingTouch ? TouchLayout.MenuRoom : 960f, RowHeight = 51f, TextScale = 0.88f, OnBack = GoBack }
             .Add(new ChoiceItem<RivalKind>(() => Text.Get("quick.rival"), Enum.GetValues<RivalKind>(), () => quick.Rival, value => Change(() => quick.Rival = value), value => Text.Get($"rival.{value}")))
             .Add(new ChoiceItem<FallPace>(() => Text.Get("quick.pace"), Enum.GetValues<FallPace>(), () => quick.Pace, value => Change(() => quick.Pace = value), value => Text.Get($"pace.{value}")))
             .Add(new ChoiceItem<BoardSize>(() => Text.Get("quick.board"), Enum.GetValues<BoardSize>(), () => quick.Board, value => Change(() => quick.Board = value), value => Text.Get($"board.{value}")))
@@ -65,7 +65,7 @@ public sealed class QuickDuelScene : Scene
             ScreenDrawing.DrawFooter(renderer, Text.Get($"quick.{help}.help"), 610f);
         }
 
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     private void DrawControls(Renderer renderer, Side side, float y)

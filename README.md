@@ -62,8 +62,16 @@ Click a picture to open the video. They have no sound.
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Windows, Linux or macOS (MonoGame DesktopGL)
+The desktop game only needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). The other
+versions are optional:
+
+| Version | Project | MonoGame | Install besides .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/SharedStackDuel` | DesktopGL 3.8.6.1 | Nothing |
+| Browser | `src/SharedStackDuel.Web` | WebGL2 3.8.7-preview.1 (a preview) | `wasm-tools` workload |
+| Android 9 or newer | `src/SharedStackDuel.Android` | Android 3.8.6.1 | `android` workload, Android SDK and a JDK |
+
+The commands are in [Build the browser and Android versions](docs/03-how-to/README.md#build-the-browser-and-android-versions).
 
 ## Run
 
@@ -77,20 +85,20 @@ the fonts.
 
 ## How to play
 
-| | Keyboard, player 1 | Keyboard, player 2 | Mouse | Gamepad |
-|---|---|---|---|---|
-| Move | A, D | Left, Right | Move the mouse | D-pad or left stick |
-| Turn | W (Q: other way) | Up (right Ctrl: other way) | Right button or wheel | A (B: other way) |
-| Fall faster | S | Down | Hold the middle button | Down |
-| Drop and end the turn | Space | Enter | Left button | X or D-pad up |
+| | Keyboard, player 1 | Keyboard, player 2 | Mouse | Gamepad | Touch |
+|---|---|---|---|---|---|
+| Move | A, D | Left, Right | Move the mouse | D-pad or left stick | Drag anywhere |
+| Turn | W (Q: other way) | Up (right Ctrl: other way) | Right button or wheel | A (B: other way) | Tap (left half of the screen: other way) |
+| Fall faster | S | Down | Hold the middle button | Down | Pull down and hold |
+| Drop and end the turn | Space | Enter | Left button | X or D-pad up | Quick flick down |
 
 When only one person uses the keyboard, both halves work. Turns alternate, so two people can
-also share one mouse or one gamepad. Between two people, who share the screen, upcoming pieces only
+also share one mouse, one gamepad or one phone. Between two people, who share the screen, upcoming pieces only
 appear while their owner has the turn.
 
 | | Key |
 |---|---|
-| Pause | Esc, P or Start |
+| Pause | Esc, P or Start; button above the board on touch screens |
 | Menus | Arrows, Enter, Esc; mouse; D-pad, A, B |
 | Fullscreen | F11 or Alt+Enter |
 | Screenshot | F2 |

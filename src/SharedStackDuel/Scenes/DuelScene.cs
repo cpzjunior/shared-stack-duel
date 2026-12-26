@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using SharedStackDuel.Audio;
 using SharedStackDuel.Core;
@@ -113,11 +114,9 @@ public sealed class DuelScene : Scene
             return;
         }
 
-        if (Input.Pause && _duel.Phase != DuelPhase.Over)
+        if ((Input.Pause || PauseButtonTapped()) && _duel.Phase != DuelPhase.Over)
         {
-            _paused = true;
-            _pauseMenu.Select(0);
-            Services.Audio.Play(SoundCue.MenuBack);
+            Pause();
             return;
         }
 
@@ -164,6 +163,7 @@ public sealed class DuelScene : Scene
         DuelHud.Draw(renderer, Text, _duel, _setup, _banter, _time);
         _effects.DrawTexts(renderer);
         DrawCenterMessages(renderer);
+        DrawPauseButton(renderer);
 
         if (GameInfo.IsDebugBuild)
         {
@@ -176,6 +176,35 @@ public sealed class DuelScene : Scene
             renderer.DrawText(renderer.TitleFont, Text.Get("pause.title"), new Vector2(640f, 170f), renderer.Theme.Accent, TextAlign.Center, 0.8f);
             _pauseMenu.Draw(renderer);
         }
+    }
+
+    /// <summary>Opens the pause menu, unless the duel is over or already paused.</summary>
+    public void Pause()
+    {
+        if (_paused || _duel.Phase == DuelPhase.Over)
+        {
+            return;
+        }
+
+        _paused = true;
+        _pauseMenu.Select(0);
+        Services.Audio.Play(SoundCue.MenuBack);
+    }
+
+    /// <summary>True on the frame a finger taps the pause button.</summary>
+    private bool PauseButtonTapped() => Input.Touches.Any(touch => touch.Started && TouchLayout.IsOnPause(touch.Position));
+
+    private void DrawPauseButton(Renderer renderer)
+    {
+        if (!Input.UsingTouch)
+        {
+            return;
+        }
+
+        var theme = renderer.Theme;
+        renderer.FillCircle(TouchLayout.Pause, TouchLayout.PauseRadius, theme.Line);
+        renderer.FillRect(TouchLayout.Pause.X - 10f, TouchLayout.Pause.Y - 11f, 7f, 22f, theme.Text);
+        renderer.FillRect(TouchLayout.Pause.X + 3f, TouchLayout.Pause.Y - 11f, 7f, 22f, theme.Text);
     }
 
     private void DrawCenterMessages(Renderer renderer)
